@@ -4,266 +4,558 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Magic Lab 站台 — 先鋒號 Pathfinder｜Kuroshio Fleet</title>
+<script>
+/* 主題：?theme=day|night 優先（截圖用），其次 localStorage「kf-theme」，最後跟隨系統（系統未表態＝夜航） */
+(function(){try{var q=new URLSearchParams(location.search).get('theme');var t=q||localStorage.getItem('kf-theme');if(t==='day'||t==='night')document.documentElement.setAttribute('data-theme',t)}catch(e){}})();
+</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Serif+TC:wght@700;900&family=Noto+Sans+TC:wght@400;500;700&family=Red+Hat+Display:wght@600;800&display=swap">
 <style>
-/* 品牌改版（品牌規範 v1.1，2026-12-05，Zoey 方案 02 / JW 拍板）：夜海深色版；淺色版之後再補
-   黑潮藍 #0b2a4a 頁首色帶、印章紅 #d93a1f 只給洋流章、子品牌色 #5a6676 只用在：作品章「站」、主按鈕、③④ 主角數字、④ 圖表主線
-   成員色只用在 ⑦ 團隊卡片頂線與標籤；Terry 改琥珀 #f39c12 */
-*{margin:0;padding:0;box-sizing:border-box}
+/* ===== 共用件：Kuroshio Fleet 視覺語言 v2（KF-V2 kit 2026-12-06，來源 Justice/brand_rev/kuroshio_v2_kit/kuroshio.css，整段原文貼入；改共用件時三頁同步） ===== */
+/* =====================================================================
+   Kuroshio Fleet 視覺語言 v2（KF-V2）共用樣式　2026-12-06　Zoey
+   依據：品牌規範 v1.1＋05_kuroshio_v2_proposal.md（JW 12-06 拍板 6 題全照建議）
+   三頁（戰情室／站台／Land）各自「整段複製」進頁內 <style>，因為 artifact 不能連外部 CSS。
+   改這份檔案時，三頁要同步；檔頭版本號一起改。
+
+   目錄
+   1. 主題切換（夜航預設／日航）
+   2. Token：測深色票、功能色、字型、字級 8 階、間距、圓角、線
+   3. 舊變數對照（戰情室／站台用，見註解，預設不啟用）
+   4. 基礎排版（只作用在 .kf 容器內，不會影響未改版的區塊）
+   5. 頁首色帶＋等深線＋洋流
+   6. 航海日誌頭
+   7. 紋理：經緯格、刻度尺、海圖雙線框
+   8. 內容面、日誌條目、測深讀數列
+   9. 按鈕、分段切換、符號、池章、公告
+   10. 航線（港口進度）
+   11. 頁尾
+   12. 動態守則（prefers-reduced-motion）
+   ===================================================================== */
+
+/* ---------- 1. 主題切換 ----------
+   規則：沒有 data-theme → 跟隨系統（系統未表態時為夜航）；
+         data-theme="night" 強制夜航，data-theme="day" 強制日航。
+   戰情室沿用舊值 data-theme="light-ocean" 代表日航，已列為別名，切換 JS 不用改。 */
+:root{color-scheme:dark}
+@media (prefers-color-scheme:light){:root:not([data-theme]){color-scheme:light}}
+:root[data-theme="night"]{color-scheme:dark}
+:root[data-theme="day"],:root[data-theme="light-ocean"]{color-scheme:light}
+
+/* ---------- 2. Token ---------- */
 :root{
-  color-scheme:dark;
-  --terry:#f39c12;--miles:#2980b9;--wayne:#27ae60;--wesley:#8e44ad;
-  --kuroshio:#0b2a4a;--foam:#cfe6f5;--seal:#d93a1f;--sub:#5a6676;
-  --bg:#071626;--card:#0c2136;--panel2:#0a1c2e;--border:#1b3651;
-  --hi:#e4edf5;--text:#c5d3e0;--muted:#97abbf;--warn:#f39c12;
-  --f-d:"Noto Serif TC","Songti TC","PMingLiU",serif;
-  --f-b:"Noto Sans TC","PingFang TC","Microsoft JhengHei",system-ui,sans-serif;
-  --f-n:"Red Hat Display","Segoe UI",system-ui,sans-serif;
+  /* 測深階梯：數字越大越深（兩主題共用的原色） */
+  --d0:#f6f4ee;   /* 海圖紙：日航頁底 */
+  --d1:#cfe6f5;   /* 浪花／淺灘（規範 foam） */
+  --d2:#8fb3cf;   /* 大陸棚：等深線、次要線 */
+  --d3:#2f6690;   /* 陸坡：日航連結色 */
+  --d4:#0b2a4a;   /* 黑潮藍：頁首色帶（兩主題相同） */
+  --d5:#071626;   /* 夜海：夜航頁底 */
+  --d6:#040d18;   /* 海溝：夜航頁尾 */
+
+  /* 語意色（light-dark：前＝日航、後＝夜航）；括號內為對比（日／夜） */
+  --bg:      light-dark(var(--d0), var(--d5));
+  --surface: light-dark(#ffffff, #0c2136);              /* 內容面 */
+  --surface-2:light-dark(#eef2f5, #0a1c2e);             /* 次要面、表頭 */
+  --ink:     light-dark(#0e1b2a, #e4edf5);              /* 內文 (15.8 / 15.4) */
+  --ink-2:   light-dark(#4f6073, #97abbf);              /* 次要文字 (5.9 / 7.7) */
+  --ink-3:   light-dark(#6a7988, #6c8297);              /* 刻度、圖註，不給內文 (4.1 / 4.6) */
+  --rule:    light-dark(#d6dde4, #1b3651);              /* 1px 分隔線 */
+  --rule-2:  light-dark(#0e1b2a, #8fb3cf);              /* 圖廓、刻度主線 */
+  --grid:    light-dark(rgba(11,42,74,.06), rgba(207,230,245,.045));
+  --link:    light-dark(var(--d3), var(--d1));
+
+  --current: light-dark(#0b7c70, #52d3c1);              /* 流心：只給洋流線與「運行中」(4.6 / 9.9) */
+  --buoy:    light-dark(#8f5b00, #e0a43a);              /* 浮標琥珀：一般注意 (5.2 / 8.3) */
+  --seal:    #d93a1f;                                   /* 印章紅：洋流章＋全頁唯一最重要警示 */
+  --up:      light-dark(#c0392b, #f87171);              /* 台股紅漲 (4.9 / 6.6) */
+  --down:    light-dark(#3b6d11, #4ade80);              /* 台股綠跌 (5.7 / 10.5) */
+
+  /* 子品牌色：各頁自己覆寫這兩個值
+     彼夫戰情室 --sub:#c2306b --sub-hi:#e0577f｜站台 --sub:#5a6676 --sub-hi:#9aa6b4｜Land --sub:#17936b --sub-hi:#3fc29a */
+  --sub:#5a6676;
+  --sub-hi:#9aa6b4;
+  --sub-ink: light-dark(var(--sub), var(--sub-hi));     /* 子品牌色做「字」時用這個；做底時用 --sub 配白字 */
+
+  /* 字型：只用規範三套 */
+  --f-d:"Noto Serif TC","Songti TC","PMingLiU",serif;                       /* 標題 */
+  --f-b:"Noto Sans TC","PingFang TC","Microsoft JhengHei",system-ui,sans-serif; /* 內文 */
+  --f-n:"Red Hat Display","Segoe UI",system-ui,sans-serif;                    /* 數字、英文眉標 */
+
+  /* 字級 8 階（不要再出現階梯外的字級） */
+  --fs-1:12px;                        /* 眉標、刻度、圖註 */
+  --fs-2:13px;                        /* 日誌數字、標籤 */
+  --fs-3:15px;                        /* 資料密集區內文（戰情室） */
+  --fs-4:16px;                        /* 一般內文 */
+  --fs-5:19px;                        /* h3、條目名 */
+  --fs-6:clamp(22px,2.6vw,28px);      /* h2 區塊標 */
+  --fs-7:clamp(28px,4.4vw,44px);      /* h1 頁名 */
+  --fs-8:clamp(40px,6vw,64px);        /* 展示數字（hero 主角數字） */
+
+  /* 間距 7 階 */
+  --s-1:4px; --s-2:8px; --s-3:12px; --s-4:16px; --s-5:24px; --s-6:32px; --s-7:48px;
+
+  /* 圓角：資料面只用 0／2／4；印章類維持 11px（規範） */
+  --r-0:0; --r-1:2px; --r-2:4px; --r-chop:3px; --r-seal:11px;
+
+  /* 線 */
+  --hair:1px; --line-strong:1.5px;
+
+  --maxw:1240px;
 }
-html{scroll-behavior:smooth}
-body{font-family:var(--f-b);background:var(--bg);color:var(--text);overflow-x:hidden;min-height:100vh}
-:focus-visible{outline:2px solid var(--foam);outline-offset:3px}
+
+/* ---------- 3. 舊變數對照（貼在各頁自己的 :root 之後，取代舊值；不要兩套並存） ----------
+   戰情室 index.html（V9.2 極光／泡泡糖變數）：
+     --ocean-bg: var(--bg);           --panel-bg: var(--surface);      --panel-border: var(--rule);
+     --text-main: var(--ink);         --text-muted: var(--ink-2);      --title-bg: var(--surface-2);
+     --neon-cyan: var(--link);        --neon-gold: var(--buoy);        --neon-green: var(--down);
+     --neon-red: var(--up);           --badge-bg: var(--surface-2);    --sim-bg: var(--surface-2);
+     --input-bg: var(--surface);      --watch-bg: transparent;         --watch-border: var(--rule);
+     --card-shadow: transparent;      --log-bg: var(--surface);        --note-bg: var(--surface);
+     --ind-badge-bg: var(--surface-2);--create-glow: transparent;      --kuroshio: var(--d4);
+     --plum → 改用 --sub（並設 --sub:#c2306b; --sub-hi:#e0577f）
+   grace.html：
+     --bg0/--bg1/--bg2: var(--bg);    --panel/--panel2: var(--surface);--glass-hi: transparent;
+     --border: var(--rule);           --border-hi: var(--rule-2);      --cyan/--sky: var(--link);
+     --violet: var(--ink-2);          --gold/--flat: var(--buoy);      --red: var(--up);
+     --green/--warm: var(--down);     --muted/--cool: var(--ink-2);    --text: var(--ink);
+   站台 test.engine index.html：
+     --bg: 同名沿用；--card: var(--surface); --panel2: var(--surface-2); --border: var(--rule);
+     --hi: var(--ink); --text: var(--ink); --muted: var(--ink-2); --warn: var(--buoy); --sub: 同名沿用
+   ------------------------------------------------------------------------------------------ */
+
+/* ---------- 4. 基礎排版（加在 <body class="kf"> 或要改版的區塊上） ---------- */
+.kf{background:var(--bg);color:var(--ink);font:400 var(--fs-4)/1.7 var(--f-b);
+  -webkit-font-smoothing:antialiased;font-kerning:normal}
+.kf a{color:var(--link);text-underline-offset:3px;text-decoration-thickness:1px}
+.kf :focus-visible{outline:2px solid var(--rule-2);outline-offset:3px}
+.kf-in{max-width:var(--maxw);margin:0 auto;padding-inline:max(20px,env(safe-area-inset-left,0px))}
+.kf-h1{font:900 var(--fs-7)/1.15 var(--f-d);letter-spacing:.02em;margin:0;text-wrap:balance;word-break:keep-all;overflow-wrap:anywhere} /* keep-all：中文只在空白或標點處換行，避免「語／言」被拆；太長仍會強制換行 */
+.kf-h2{font:900 var(--fs-6)/1.25 var(--f-d);letter-spacing:.02em;margin:0;text-wrap:balance;word-break:keep-all;overflow-wrap:anywhere}
+.kf-h3{font:700 var(--fs-5)/1.35 var(--f-d);margin:0}
+.kf-eyebrow{font:600 var(--fs-1)/1.3 var(--f-n);letter-spacing:.16em;text-transform:uppercase;color:var(--ink-2)}
+.kf-eyebrow-zh{font:500 var(--fs-1)/1.3 var(--f-b);letter-spacing:.24em;color:var(--ink-2)}
+.kf-log{font:600 var(--fs-2)/1.45 var(--f-n);font-variant-numeric:tabular-nums;letter-spacing:.02em;color:var(--ink-2)}
+.kf-num{font-family:var(--f-n);font-weight:800;font-variant-numeric:tabular-nums}
+.kf-num--hero{font:800 var(--fs-8)/1 var(--f-n);font-variant-numeric:tabular-nums;color:var(--sub-ink)}
+.kf-up{color:var(--up)} .kf-down{color:var(--down)}
+.kf-muted{color:var(--ink-2)}
+.kf-prose{max-width:70ch}
+
+/* ---------- 5. 頁首色帶（兩主題同為黑潮藍）＋等深線＋洋流 ----------
+   結構：
+   <header class="kf-band"><svg class="kf-current">…current.svg 內容…</svg>
+     <div class="kf-band-in"><a class="kf-brand" href="作品集"><svg class="kf-seal"><use href="#seal"/></svg>
+       <span class="kf-mark">彼</span><span class="kf-band-name">彼夫有責戰情室</span></a>
+       <div class="kf-band-r">…主角數字或按鈕…</div></div></header> */
+.kf-band{position:relative;overflow:hidden;background-color:var(--d4);color:#fff;
+  background-image:url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 480 160%22 preserveAspectRatio=%22xMaxYMid slice%22%3E %3Cdefs%3E %3Cpath id=%22h%22 vector-effect=%22non-scaling-stroke%22 d=%22M-60 -18C-40 -44 6 -50 42 -38C78 -26 96 -2 84 20C72 42 30 52 -8 46C-46 40 -80 8 -60 -18Z%22/%3E %3Cpath id=%22s%22 vector-effect=%22non-scaling-stroke%22 d=%22M-30 -10C-18 -26 14 -28 30 -14C44 -2 36 18 12 22C-12 26 -42 6 -30 -10Z%22/%3E %3C/defs%3E %3Cg fill=%22none%22 stroke=%22%23cfe6f5%22 stroke-opacity=%22.12%22 stroke-width=%221%22 vector-effect=%22non-scaling-stroke%22%3E %3Cg transform=%22translate(380 74)%22%3E %3Cuse href=%22%23h%22 transform=%22scale(1.9 1.7)%22/%3E %3Cuse href=%22%23h%22 transform=%22scale(1.5 1.36) rotate(-4)%22/%3E %3Cuse href=%22%23h%22 transform=%22scale(1.12 1.02) rotate(-8)%22/%3E %3Cuse href=%22%23h%22 transform=%22scale(.74 .68) rotate(-13)%22/%3E %3Cuse href=%22%23h%22 transform=%22scale(.38 .36) rotate(-18)%22/%3E %3C/g%3E %3Cg transform=%22translate(96 118)%22%3E %3Cuse href=%22%23s%22 transform=%22scale(2.2 1.8)%22/%3E %3Cuse href=%22%23s%22 transform=%22scale(1.45 1.2) rotate(6)%22/%3E %3Cuse href=%22%23s%22 transform=%22scale(.7 .6) rotate(12)%22/%3E %3C/g%3E %3C/g%3E %3C/svg%3E");background-repeat:no-repeat;background-position:right center;background-size:auto 100%}
+.kf-band .kf-current{position:absolute;inset:auto 0 0 0;width:100%;height:70%;pointer-events:none}
+.kf-band-in{position:relative;max-width:var(--maxw);margin:0 auto;display:flex;align-items:center;justify-content:space-between;gap:var(--s-3);
+  padding:14px max(20px,env(safe-area-inset-right,0px)) 14px max(20px,env(safe-area-inset-left,0px))}
+.kf-brand,.kf .kf-brand{display:flex;align-items:center;gap:10px;min-width:0;color:#fff;text-decoration:none}
+.kf-seal{width:44px;height:44px;flex:none;display:block}
+.kf-mark{flex:none;width:44px;height:44px;border-radius:var(--r-seal);background:var(--sub);color:#fff;display:inline-flex;align-items:center;justify-content:center;font:900 22px/1 var(--f-d)}
+.kf-band-name{font:900 20px/1.2 var(--f-d);letter-spacing:.04em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
+.kf-band-sub{display:block;font:500 var(--fs-1)/1 var(--f-b);color:var(--d1);letter-spacing:.04em;margin-top:5px}
+.kf-band-r{flex:none;display:flex;align-items:center;gap:var(--s-2)}
+.kf-band-fig{text-align:right}
+.kf-band-fig b{display:block;font:800 30px/1 var(--f-n);font-variant-numeric:tabular-nums}
+.kf-band-fig span{font:500 var(--fs-1)/1 var(--f-b);color:var(--d1)}
+.kf-band-note{position:absolute;right:max(20px,env(safe-area-inset-right,0px));bottom:6px;display:flex;align-items:center;gap:4px;
+  font:600 11px/1 var(--f-n);letter-spacing:.08em;color:rgba(207,230,245,.7);pointer-events:none}
+.kf-band-note .kf-icon{width:14px;height:14px;transform:rotate(-20deg)}
+.kf-band .kf-btn{color:#fff;border-color:rgba(255,255,255,.45)}
+.kf-band .kf-btn:hover{background:rgba(255,255,255,.1);border-color:#fff}
+.kf-band :focus-visible{outline-color:#fff}
+@media (max-width:600px){
+  .kf-seal,.kf-mark{width:30px;height:30px}
+  .kf-mark{font-size:16px;border-radius:7px}
+  .kf-band-name{font-size:16px;letter-spacing:0}
+  .kf-band-sub,.kf-band-note{display:none}
+  .kf-band-fig b{font-size:22px}
+  .kf-btn .kf-btn-label{display:none}
+}
+
+/* ---------- 6. 航海日誌頭（頁首色帶正下方；取代置中大標＋徽章＋公告） ----------
+   <section class="kf-loghead"><div class="kf-in">
+     <p class="kf-eyebrow">Team Stock · 航次 V9.7</p><h1 class="kf-h1">彼夫有責戰情室</h1>
+     <p class="kf-logline"><span>2026-12-06</span><span>06:00 更新</span><span class="kf-live">資料新鮮</span></p>
+   </div></section> */
+.kf-loghead{padding:var(--s-6) 0 var(--s-5);border-bottom:1px solid var(--rule)}
+.kf-loghead .kf-h1{margin:var(--s-2) 0 var(--s-3)}
+.kf-logline{display:flex;flex-wrap:wrap;gap:var(--s-1) 0;margin:0;font:600 var(--fs-2)/1.45 var(--f-n);font-variant-numeric:tabular-nums;color:var(--ink-2)}
+.kf-logline>*+*::before{content:"·";margin:0 .7em;color:var(--ink-3)}
+.kf-live{color:var(--current);white-space:nowrap}
+.kf-live::after{content:"";display:inline-block;width:6px;height:6px;margin-left:6px;vertical-align:2px;border-radius:50%;background:currentColor}
+
+/* ---------- 7. 紋理 ---------- */
+/* 經緯格：淡方格，鋪在 body 或大區塊 */
+.kf-grid{background-image:linear-gradient(var(--grid) 1px,transparent 1px),linear-gradient(90deg,var(--grid) 1px,transparent 1px);
+  background-size:96px 96px;background-position:-1px -1px}
+/* 刻度尺：區塊標題上方；長刻度每 48px、短刻度每 8px */
+.kf-scale{height:8px;border-bottom:1px solid var(--rule-2);background:
+  repeating-linear-gradient(90deg,var(--rule-2) 0 1px,transparent 1px 48px) left bottom/100% 8px no-repeat,
+  repeating-linear-gradient(90deg,var(--ink-3) 0 1px,transparent 1px 8px) left bottom/100% 4px no-repeat}
+/* 區塊標：刻度尺＋眉標＋h2 一組 */
+.kf-sec-h{margin:var(--s-7) 0 var(--s-5)}
+.kf-sec-h .kf-scale{margin-bottom:var(--s-3)}
+.kf-sec-h .kf-h2{margin-top:var(--s-1)}
+/* 海圖雙線框：一頁只給最重要的一框 */
+.kf-neat{border:1px solid var(--rule-2);outline:1px solid var(--rule);outline-offset:3px;border-radius:0}
+/* 圖框四角座標註記（可選）：<div class="kf-neat kf-coords" data-tl="N25°" data-br="E122°"> */
+.kf-coords{position:relative}
+.kf-coords::before,.kf-coords::after{position:absolute;font:600 10px/1 var(--f-n);letter-spacing:.06em;color:var(--ink-3);background:var(--bg);padding:0 4px}
+.kf-coords::before{content:attr(data-tl);top:-9px;left:12px}
+.kf-coords::after{content:attr(data-br);bottom:-9px;right:12px}
+
+/* ---------- 8. 內容面、日誌條目、測深讀數 ---------- */
+/* 內容面：取代毛玻璃卡；沒有陰影 */
+.kf-panel{background:var(--surface);border:1px solid var(--rule);border-radius:var(--r-1);padding:var(--s-4) var(--s-5)}
+.kf-panel--sig{border-top:3px solid var(--sub)}         /* 買入／主角訊號卡：頂線子品牌色 */
+/* 日誌條目：取代卡片牆，用上緣墨線分組 */
+.kf-entry{border-top:1px solid var(--rule-2);padding:var(--s-3) 0 var(--s-4)}
+.kf-entry-h{display:flex;align-items:baseline;gap:var(--s-3);flex-wrap:wrap}
+.kf-entry-h time,.kf-entry-h .kf-log{margin-left:auto}
+.kf-entry p{margin:var(--s-1) 0 0;color:var(--ink-2)}
+/* 資料列：左標右值，值用等寬數字 */
+.kf-row{display:flex;justify-content:space-between;gap:var(--s-3);padding:5px 0;border-bottom:1px solid var(--rule);font-size:var(--fs-3)}
+.kf-row:last-child{border-bottom:0}
+.kf-row span{color:var(--ink-2)}
+.kf-row b{font:700 var(--fs-3)/1.4 var(--f-n);font-variant-numeric:tabular-nums}
+/* 測深讀數列：取代 KPI 浮卡；四格並排，格間直線分隔 */
+.kf-readings{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));border-bottom:1px solid var(--rule)}
+.kf-reading{padding:var(--s-3) var(--s-4) var(--s-4);border-left:1px solid var(--rule)}
+.kf-reading:first-child{border-left:0;padding-left:0}
+.kf-reading .kf-eyebrow-zh{display:flex;align-items:center;gap:6px}
+.kf-reading b{display:block;font:800 clamp(28px,3.4vw,40px)/1.05 var(--f-n);font-variant-numeric:tabular-nums;margin-top:var(--s-2)}
+.kf-reading small{font-size:var(--fs-2);color:var(--ink-2)}
+.kf-reading--sig b{color:var(--sub-ink)}
+@media (max-width:600px){.kf-readings{grid-template-columns:1fr 1fr}.kf-reading:nth-child(odd){border-left:0;padding-left:0}.kf-reading:nth-child(n+3){border-top:1px solid var(--rule)}}
+
+/* ---------- 9. 按鈕、分段切換、符號、池章、公告 ---------- */
+.kf-btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:40px;padding:0 14px;
+  font:500 14px/1 var(--f-b);color:var(--ink);background:transparent;border:1px solid var(--rule-2);border-radius:var(--r-1);cursor:pointer;text-decoration:none;white-space:nowrap}
+.kf-btn:hover{background:color-mix(in srgb,var(--ink) 7%,transparent)}
+.kf-btn[aria-pressed="true"],.kf-btn.is-on{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+/* 主要動作（例：買入加碼）：子品牌色實底白字；全頁同時只出現在「訊號」上 */
+.kf-btn--sig{background:var(--sub);border-color:var(--sub);color:#fff;font-weight:700}
+.kf-btn--sig:hover{background:color-mix(in srgb,var(--sub) 86%,#000)}
+/* 次要狀態（例：靜候觀察）：空心、淡字 */
+.kf-btn--quiet{border-color:var(--rule);color:var(--ink-2)}
+/* 分段切換：取代一排膠囊 */
+.kf-seg{display:inline-flex;border:1px solid var(--rule-2);border-radius:var(--r-1);overflow:hidden;max-width:100%;overflow-x:auto;scrollbar-width:none}
+.kf-seg>*{border:0;border-left:1px solid var(--rule);border-radius:0;min-height:38px;padding:0 14px;background:transparent;color:var(--ink-2);font:500 14px/1 var(--f-b);cursor:pointer;white-space:nowrap}
+.kf-seg>*:first-child{border-left:0}
+.kf-seg>*:hover{color:var(--ink)}
+.kf-seg>[aria-pressed="true"],.kf-seg>.is-on{background:var(--ink);color:var(--bg)}
+/* 符號：<svg class="kf-icon"><use href="#kf-buoy"/></svg> */
+.kf-icon{width:20px;height:20px;flex:none;display:inline-block;vertical-align:-4px;color:inherit}
+.kf-icon--s{width:16px;height:16px;vertical-align:-3px}
+/* 池章：<span class="kf-chop">虎</span>；導覽選中加 .is-on 變實底 */
+.kf-chop{display:inline-flex;align-items:center;justify-content:center;flex:none;width:22px;height:22px;
+  border:var(--line-strong) solid currentColor;border-radius:var(--r-chop);font:900 13px/1 var(--f-d);color:var(--ink)}
+.kf-chop.is-on{background:var(--ink);border-color:var(--ink);color:var(--bg)}
+.kf-chop--sig{color:var(--sub-ink)}
+.kf-chop--lg{width:30px;height:30px;font-size:17px}
+/* 公告：燈塔符號＋一行；--alert 為印章紅（全頁只准一個） */
+.kf-notice{display:flex;align-items:flex-start;gap:var(--s-2);padding:var(--s-2) 0;border-top:1px solid var(--buoy);border-bottom:1px solid var(--rule);color:var(--ink);font-size:var(--fs-3)}
+.kf-notice .kf-icon{color:var(--buoy);margin-top:3px}
+.kf-notice b{color:var(--buoy);font-weight:700;margin-right:6px}
+.kf-notice--alert{border-top-color:var(--seal)}
+.kf-notice--alert .kf-icon,.kf-notice--alert b{color:var(--seal)}
+/* 標籤：方角細框（取代膠囊 badge） */
+.kf-tag{display:inline-flex;align-items:center;gap:4px;padding:2px 7px;border:1px solid var(--rule);border-radius:var(--r-1);font:500 var(--fs-1)/1.4 var(--f-b);color:var(--ink-2);white-space:nowrap}
+
+/* 海圖地名牌（Land 街區標籤、地圖上的註記）：方角、細墨線、襯線名、方形街區章；不用膠囊與陰影
+   <span class="kf-place"><i style="--c:#c2306b">03</i>Team Stock<em>11</em></span>　地理註記：<span class="kf-place kf-place--geo">雪山 <em>3886</em></span> */
+.kf-place{display:inline-flex;align-items:center;gap:6px;padding:3px 8px 3px 3px;background:rgba(255,255,255,.9);color:#0e1b2a;
+  border:1px solid #0e1b2a;border-radius:var(--r-1);font:700 14px/1 var(--f-d);white-space:nowrap}
+.kf-place i{font:600 11px/1 var(--f-n);font-style:normal;color:#fff;background:var(--c,#0b2a4a);width:20px;height:20px;display:inline-flex;align-items:center;justify-content:center;border-radius:var(--r-1)}
+.kf-place em{font:600 12px/1 var(--f-n);font-style:normal;color:#4f6073;font-variant-numeric:tabular-nums}
+.kf-place--geo{padding:2px 6px;border-color:transparent;background:rgba(255,255,255,.72);font-size:12px;color:#33414f}
+
+/* ---------- 10. 航線（港口進度；站台 Phase、grace 題材鏈可用） ----------
+   <ol class="kf-route"><li class="is-past">…</li><li class="is-now">…</li><li>…</li></ol> */
+.kf-route{list-style:none;margin:0;padding:var(--s-6) var(--s-4) var(--s-4);display:grid;grid-auto-flow:column;grid-auto-columns:1fr;position:relative;counter-reset:port}
+.kf-route::before{content:"";position:absolute;left:var(--s-4);right:var(--s-4);top:calc(var(--s-6) + 9px);border-top:1.5px dashed var(--ink-3)}
+.kf-route li{position:relative;padding-top:30px;padding-right:var(--s-2);counter-increment:port}
+.kf-route li::before{content:"";position:absolute;top:2px;left:0;width:14px;height:14px;border-radius:50%;border:1.5px solid var(--ink-2);background:var(--bg)}
+.kf-route li.is-past::before{background:var(--ink-2)}
+.kf-route li.is-now::before{width:18px;height:18px;top:0;left:-2px;background:var(--sub);border-color:var(--sub);box-shadow:0 0 0 4px var(--bg),0 0 0 5px var(--sub)}
+.kf-route .kf-log{display:block}
+.kf-route b{display:block;font:700 var(--fs-3)/1.35 var(--f-d)}
+.kf-route li.is-now b{color:var(--sub-ink)}
+@media (max-width:640px){
+  .kf-route{grid-auto-flow:row;padding:var(--s-3) 0 var(--s-3) var(--s-6)}
+  .kf-route::before{left:calc(var(--s-6) - 17px);right:auto;top:var(--s-3);bottom:var(--s-3);border-top:0;border-left:1.5px dashed var(--ink-3)}
+  .kf-route li{padding:0 0 var(--s-4)}
+  .kf-route li::before{left:-23px;top:3px}
+  .kf-route li.is-now::before{left:-25px;top:1px}
+}
+
+/* ---------- 11. 頁尾（規範 v1.1：一行，作品名・負責人・更新節奏・回作品集） ---------- */
+.kf-foot{background:var(--d4);color:var(--d1);font-size:var(--fs-2);padding:18px 0 calc(18px + env(safe-area-inset-bottom,0px))}
+:root[data-theme="night"] .kf-foot{background:var(--d6)}
+@media (prefers-color-scheme:dark){:root:not([data-theme]) .kf-foot{background:var(--d6)}}
+.kf-foot .kf-in{display:flex;flex-wrap:wrap;align-items:center;gap:6px 0}
+.kf-foot .kf-in>*+*::before{content:"·";margin:0 .7em;opacity:.6}
+.kf-foot svg{width:22px;height:22px;vertical-align:-6px;margin-right:8px}
+.kf-foot a,.kf .kf-foot a{color:#fff}
+
+/* ---------- 12. 動態守則 ----------
+   全頁只允許洋流在動（current.svg 的 .flow；Land 為東岸黑潮流帶）。
+   其他轉場 ≤120ms、只動透明度；禁止 translateY 上浮、光暈呼吸、閃爍、打字機游標。 */
+.kf-current .flow{stroke-dasharray:2 10;animation:kf-drift 24s linear infinite}
+@keyframes kf-drift{to{stroke-dashoffset:-240}}
+@media (prefers-reduced-motion:reduce){
+  .kf-current .flow{animation:none}
+  .kf *{transition:none!important;scroll-behavior:auto!important}
+}
+/* ===== 共用件結束 ===== */
+
+/* ===== Magic Lab 站台套用層（KF-V2，2026-12-06 Wesley；JW 12-06 拍板：日航／夜航、海圖紙頁底、emoji 全換、只留洋流在動） ===== */
+:root{
+  --sub:#5a6676;--sub-hi:#9aa6b4;
+  /* 舊變數對照（kit 第 3 節「站台」） */
+  --card:var(--surface);--panel2:var(--surface-2);--border:var(--rule);
+  --hi:var(--ink);--text:var(--ink);--muted:var(--ink-2);--warn:var(--buoy);
+  --foam:var(--d1);--kuroshio:var(--d4);
+  /* 成員色：只用在船員名冊單字章；日航用加深版以維持對比 */
+  --terry:light-dark(#9a5b00,#f39c12);--miles:light-dark(#1f6aa0,#5dade2);
+  --wayne:light-dark(#1d7a44,#3ccf7c);--wesley:light-dark(#7a3a97,#c39bd3);
+}
+*{box-sizing:border-box}
+body{margin:0;overflow-x:hidden;min-height:100vh}
+p,h1,h2,h3{margin:0}
 .num{font-family:var(--f-n);font-weight:800;font-variant-numeric:tabular-nums}
 
-/* ── 品牌頁首色帶 ── */
-.brand-band{position:relative;background:var(--kuroshio);color:#fff;overflow:hidden}
-.band-flow{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
-.band-flow path{fill:none;stroke-linecap:round}
-.band-flow .flow{stroke-dasharray:3 18;animation:drift 9s linear infinite}
-@keyframes drift{to{stroke-dashoffset:-210}}
-@media(prefers-reduced-motion:reduce){.band-flow .flow{animation:none}html{scroll-behavior:auto}}
-.brand-in{position:relative;max-width:1200px;margin:0 auto;padding:14px max(32px,env(safe-area-inset-right,0px)) 12px max(32px,env(safe-area-inset-left,0px));display:flex;align-items:center;justify-content:space-between;gap:12px}
-.brand-l{display:flex;align-items:center;gap:10px;min-width:0}
-.brand-seal{display:inline-flex;flex:none;border-radius:11px}
-.brand-seal svg{width:48px;height:48px;display:block}
-.work-mark{flex:none;width:48px;height:48px;border-radius:11px;background:var(--sub);color:#fff;display:inline-flex;align-items:center;justify-content:center;font:900 24px/1 var(--f-d)}
-.brand-txt{display:flex;flex-direction:column;gap:4px;min-width:0}
-.brand-name{font:900 20px/1.2 var(--f-d);letter-spacing:.04em;color:#fff;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.brand-unit{font-size:12px;line-height:1;color:var(--foam);font-weight:500;white-space:nowrap}
-.brand-r{flex:none;display:flex;flex-direction:column;align-items:flex-end;gap:4px}
-.brand-fig{font:800 30px/1 var(--f-n);font-variant-numeric:tabular-nums;color:#fff;white-space:nowrap}
-.brand-fig small{font-size:.6em;font-weight:600;color:var(--foam);margin-right:6px}
-.brand-cap{font-size:12px;line-height:1;color:var(--foam);white-space:nowrap}
-.brand-band :focus-visible{outline:2px solid #fff;outline-offset:3px}
+/* 頁首色帶補充 */
+.brand-txt{display:flex;flex-direction:column;min-width:0}
+.theme-seg{border-color:rgba(255,255,255,.45)}
+.theme-seg>button{display:inline-flex;align-items:center;gap:6px;padding:0 12px;color:rgba(207,230,245,.85);border-left-color:rgba(255,255,255,.25)}
+.theme-seg>button:hover{color:#fff}
+.theme-seg>button[aria-pressed="true"]{background:#fff;color:var(--d4)}
+@media (max-width:600px){.theme-seg .kf-btn-label{display:none}.theme-seg>button{padding:0 9px;min-height:34px}.kf-band-fig span{display:none}}
 
-/* ── 分頁列（色帶下緣，捲動時黏在頂端） ── */
-nav.tab-nav{position:sticky;top:0;z-index:100;background:var(--kuroshio);border-bottom:1px solid rgba(255,255,255,.12)}
-.tab-bar{max-width:1200px;margin:0 auto;padding:0 max(22px,env(safe-area-inset-right,0px)) 0 max(22px,env(safe-area-inset-left,0px));display:flex;gap:0;overflow-x:auto;-webkit-overflow-scrolling:touch;scrollbar-width:none}
+/* 分頁列（色帶下緣，捲動時黏在頂端） */
+nav.tab-nav{position:sticky;top:0;z-index:100;background:var(--d4);border-top:1px solid rgba(207,230,245,.14)}
+.tab-bar{max-width:var(--maxw);margin:0 auto;padding:0 max(8px,env(safe-area-inset-left,0px));display:flex;overflow-x:auto;-webkit-overflow-scrolling:touch;scrollbar-width:none}
 .tab-bar::-webkit-scrollbar{display:none}
-.tab-btn{padding:0 14px;height:46px;font-size:.86rem;font-weight:500;font-family:inherit;background:transparent;border:none;border-bottom:3px solid transparent;color:var(--foam);opacity:.78;cursor:pointer;white-space:nowrap;transition:opacity .2s,border-color .2s;letter-spacing:.04em}
-.tab-btn:hover{opacity:1;color:#fff}
-.tab-btn.active{color:#fff;opacity:1;border-bottom-color:#fff;font-weight:700}
+.tab-btn{display:inline-flex;align-items:baseline;gap:6px;padding:0 12px;height:46px;line-height:46px;font:500 var(--fs-3)/46px var(--f-b);background:transparent;border:0;border-bottom:2px solid transparent;color:rgba(207,230,245,.78);cursor:pointer;white-space:nowrap}
+.tab-btn .num{font-weight:600;font-size:var(--fs-1);letter-spacing:.08em;color:rgba(207,230,245,.6)}
+.tab-btn:hover{color:#fff}
+.tab-btn.active{color:#fff;border-bottom-color:#fff;font-weight:700}
+.tab-btn.active .num{color:#fff}
+.tab-nav :focus-visible{outline:2px solid #fff;outline-offset:-2px}
 
-/* ── HERO ── */
-#hero{position:relative;z-index:1;display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center;padding:72px 20px 56px}
-.hero-title{font:900 clamp(2.4rem,6vw,4.4rem)/1.15 var(--f-d);color:var(--hi);margin-bottom:18px;letter-spacing:.01em}
-.hero-sub{color:var(--muted);font-size:1rem;max-width:560px;line-height:1.8}
-.hero-sub strong{color:var(--hi)}
-
-/* ── PAGES ── */
-.page{display:none;position:relative;z-index:1;min-height:calc(100vh - 140px);padding:48px 20px 60px;animation:fadeIn .25s ease}
+/* 頁面 */
+.page{display:none;min-height:calc(100vh - 140px);padding:0 0 var(--s-7)}
 .page.active{display:block}
-@keyframes fadeIn{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:translateY(0)}}
-@media(prefers-reduced-motion:reduce){.page{animation:none}}
-.page-inner{max-width:1100px;margin:0 auto}
-.sec-tag{font-size:.75rem;letter-spacing:.15em;text-transform:uppercase;color:var(--muted);margin-bottom:8px}
-.sec-title{font:900 clamp(1.5rem,3vw,2.2rem)/1.25 var(--f-d);color:var(--hi);margin-bottom:10px}
-.sec-sub{color:var(--muted);font-size:.95rem;line-height:1.7;max-width:580px;margin-bottom:32px}
+.page-inner{max-width:var(--maxw);margin:0 auto;padding-inline:max(20px,env(safe-area-inset-left,0px))}
+.page-inner>.kf-scale:first-child{margin-top:var(--s-6);margin-bottom:var(--s-3)}
+.sec-tag{font:600 var(--fs-1)/1.3 var(--f-n);letter-spacing:.16em;text-transform:uppercase;color:var(--ink-2);margin-bottom:var(--s-1)}
+.sec-title{font:900 var(--fs-6)/1.25 var(--f-d);letter-spacing:.02em;color:var(--ink);margin-bottom:var(--s-2);word-break:keep-all;overflow-wrap:anywhere}
+.sec-sub{color:var(--ink-2);font-size:var(--fs-4);line-height:1.7;max-width:70ch;margin-bottom:var(--s-5)}
 
-/* ── CARDS / INPUTS ── */
-.card{background:var(--card);border:1px solid var(--border);border-radius:14px;padding:24px}
-.input-group{margin-bottom:18px}
-.input-group label{display:flex;justify-content:space-between;font-size:.85rem;color:var(--muted);margin-bottom:7px}
-.input-group label span{color:var(--hi);font-weight:600;font-family:var(--f-n);font-variant-numeric:tabular-nums}
-input[type=range]{width:100%;height:4px;background:var(--border);border-radius:2px;outline:none;appearance:none;-webkit-appearance:none;cursor:pointer}
-input[type=range]::-webkit-slider-thumb{appearance:none;-webkit-appearance:none;width:16px;height:16px;background:var(--hi);border-radius:50%;cursor:pointer}
-input[type=range]::-moz-range-thumb{width:16px;height:16px;background:var(--hi);border:none;border-radius:50%;cursor:pointer}
-input[type=text],input[type=number],select,textarea{width:100%;background:rgba(255,255,255,.04);border:1px solid var(--border);border-radius:8px;padding:9px 12px;color:var(--text);font-size:.88rem;font-family:inherit;outline:none;transition:border-color .2s}
-input[type=text]:focus,input[type=number]:focus,select:focus,textarea:focus{border-color:var(--foam)}
-select option{background:var(--card)}
+/* ① 航線總圖 */
+.lead{margin-top:var(--s-4);color:var(--ink-2)}
+.route-box{margin-top:var(--s-6);background:var(--surface)}
+.kf-route small{display:block;margin-top:2px;font-size:var(--fs-1);color:var(--ink-2)}
+.kf-route li.is-now b,.kf-route li.is-now small{color:var(--ink)}
+.kf-route li.is-now small{display:flex;align-items:center;gap:4px;font-weight:700}
+@media (max-width:640px){.kf-route li.is-now{padding-left:6px}}
+.log-list{border-bottom:1px solid var(--rule)}
+.log-list .kf-entry-h .kf-tag{margin-left:auto}
+.log-list .kf-entry p{max-width:70ch}
+.log-list .kf-entry p a{color:var(--link)}
+.log-list .is-now{border-top:3px solid var(--sub)}
+.ph-no{font:600 var(--fs-2)/1 var(--f-n);letter-spacing:.08em;color:var(--ink-2);margin-right:10px;font-variant-numeric:tabular-nums}
+
+/* 卡片／輸入（取代 14px 圓角卡；無陰影） */
+.card,.tool-card{background:var(--surface);border:1px solid var(--rule);border-radius:var(--r-1);padding:var(--s-5);min-width:0}
+.tool-card{padding:var(--s-4) var(--s-5) var(--s-5)}
+.tool-card .tc-head{display:flex;align-items:center;gap:var(--s-3);margin-bottom:var(--s-3);padding-bottom:var(--s-3);border-bottom:1px solid var(--rule)}
+.tool-card .tc-icon{flex:none;width:36px;height:36px;display:inline-flex;align-items:center;justify-content:center;border:1px solid var(--rule-2);border-radius:var(--r-1);color:var(--ink)}
+.tool-card .tc-title{font:700 var(--fs-5)/1.35 var(--f-d);color:var(--ink)}
+.tool-card .tc-sub{font-size:var(--fs-2);color:var(--ink-2)}
+.input-group{margin-bottom:var(--s-4)}
+.input-group label{display:flex;justify-content:space-between;gap:var(--s-2);font-size:var(--fs-2);color:var(--ink-2);margin-bottom:6px}
+.input-group label span{color:var(--ink);font:700 var(--fs-3)/1.2 var(--f-n);font-variant-numeric:tabular-nums}
+input[type=range]{width:100%;height:20px;margin:0;background:transparent;appearance:none;-webkit-appearance:none;cursor:pointer}
+input[type=range]::-webkit-slider-runnable-track{height:1px;background:var(--rule-2)}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;appearance:none;width:12px;height:18px;margin-top:-9px;background:var(--ink);border:0;border-radius:var(--r-1)}
+input[type=range]::-moz-range-track{height:1px;background:var(--rule-2)}
+input[type=range]::-moz-range-thumb{width:12px;height:18px;background:var(--ink);border:0;border-radius:var(--r-1)}
+input[type=text],input[type=number],select,textarea{width:100%;min-width:0;background:var(--surface);border:1px solid var(--rule);border-radius:var(--r-1);padding:9px 12px;color:var(--ink);font:400 var(--fs-3)/1.5 var(--f-b);outline:none}
+input[type=text]:focus,input[type=number]:focus,select:focus,textarea:focus{border-color:var(--rule-2)}
+input::placeholder,textarea::placeholder{color:var(--ink-3)}
+select option{background:var(--surface);color:var(--ink)}
 textarea{resize:vertical;min-height:80px}
-.btn{padding:9px 22px;border-radius:8px;font-size:.88rem;font-weight:600;font-family:inherit;cursor:pointer;transition:all .2s;border:none}
-.btn-gold{background:var(--sub);color:#fff}
-.btn-gold:hover{opacity:.85}
-.btn-outline{background:transparent;color:var(--text);border:1px solid var(--border)}
-.btn-outline:hover{border-color:var(--hi);color:var(--hi)}
-.btn-sm{padding:5px 14px;font-size:.78rem}
-.out-box{background:rgba(255,255,255,.03);border:1px solid var(--border);border-radius:8px;padding:12px;font-size:.85rem;line-height:1.7;color:var(--text);min-height:60px;white-space:pre-wrap;word-break:break-word}
-.metric-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:10px;margin-bottom:20px}
-.metric-box{background:rgba(255,255,255,.03);border-radius:10px;padding:14px}
-.metric-box .ml{font-size:.75rem;color:var(--muted);margin-bottom:4px}
-.metric-box .mv{font-size:1.2rem;font-weight:800;color:var(--hi);font-family:var(--f-n);font-variant-numeric:tabular-nums}
-.metric-box .ms{font-size:.72rem;color:var(--muted);margin-top:2px}
-.two-col{display:grid;grid-template-columns:1fr 1fr;gap:24px;align-items:start}
-@media(max-width:680px){.two-col{grid-template-columns:1fr}}
-.tool-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:16px;margin-top:8px}
-.tool-card{background:var(--card);border:1px solid var(--border);border-radius:14px;padding:20px}
-.tool-card .tc-head{display:flex;align-items:center;gap:10px;margin-bottom:14px}
-.tool-card .tc-icon{font-size:1.4rem}
-.tool-card .tc-title{font-size:1rem;font-weight:700;color:var(--hi)}
-.tool-card .tc-sub{font-size:.78rem;color:var(--muted)}
-table{font-variant-numeric:tabular-nums}
-/* 主角數字：夜海底上 #5a6676 做字只有約 2.8:1，深色版字用墨色、子品牌色做 3px 底線；淺色版補做時改回子品牌色字 */
-.hero-num{display:inline-block;font-family:var(--f-n);font-weight:800;font-variant-numeric:tabular-nums;color:var(--hi);border-bottom:3px solid var(--sub);padding-bottom:4px}
+.btn{display:inline-flex;align-items:center;justify-content:center;min-height:36px;padding:0 14px;border:1px solid var(--rule-2);border-radius:var(--r-1);background:transparent;color:var(--ink);font:500 var(--fs-2)/1 var(--f-b);cursor:pointer;white-space:nowrap}
+.btn:hover{background:color-mix(in srgb,var(--ink) 7%,transparent)}
+.btn-gold{background:var(--sub);border-color:var(--sub);color:#fff;font-weight:700}
+.btn-gold:hover{background:color-mix(in srgb,var(--sub) 86%,#000)}
+.btn-sm{min-height:34px}
+.out-box{background:var(--surface-2);border:1px solid var(--rule);border-radius:var(--r-1);padding:12px;font-size:var(--fs-3);line-height:1.7;color:var(--ink);min-height:60px;white-space:pre-wrap;word-break:break-word}
+/* 測深讀數式指標：上緣墨線取代浮起的小卡 */
+.metric-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:0 var(--s-4);margin-bottom:var(--s-4)}
+.metric-box{border-top:1px solid var(--rule-2);padding:var(--s-2) 0 var(--s-3);min-width:0}
+.metric-box .ml{font-size:var(--fs-1);letter-spacing:.06em;color:var(--ink-2);margin-bottom:2px}
+.metric-box .mv{font:800 var(--fs-5)/1.25 var(--f-n);color:var(--ink);font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+.metric-box .ms{font-size:var(--fs-1);color:var(--ink-2)}
+.two-col{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:var(--s-5);align-items:start}
+@media(max-width:680px){.two-col{grid-template-columns:minmax(0,1fr)}}
+.tool-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr));gap:var(--s-4);margin-top:var(--s-2)}
+table{font-variant-numeric:tabular-nums;font-family:var(--f-n)}
+.hero-num{display:inline-block;font-family:var(--f-n);font-weight:800;font-variant-numeric:tabular-nums;color:var(--sub-ink);line-height:1.1}
 
-/* ── PHASE ── */
-.phase-list{margin-top:32px;position:relative}
-.phase-list::before{content:'';position:absolute;left:19px;top:0;bottom:0;width:2px;background:var(--border);border-radius:2px}
-.phase-item{display:flex;gap:20px;padding:18px 0 18px 52px;position:relative}
-.phase-dot{position:absolute;left:11px;top:22px;width:18px;height:18px;border-radius:50%;border:2px solid var(--border);background:var(--bg);color:var(--bg);display:flex;align-items:center;justify-content:center;font-size:9px;font-weight:700}
-.phase-item:not(.done):not(.active) .phase-dot{color:var(--muted)}
-.phase-item.done .phase-dot{background:var(--muted);border-color:var(--muted)}
-.phase-item.active .phase-dot{background:var(--hi);border-color:var(--hi);box-shadow:0 0 0 4px rgba(228,237,245,.18)}
-.ph-num{font-size:.75rem;color:var(--muted);font-family:var(--f-n);font-weight:600;letter-spacing:.1em;font-variant-numeric:tabular-nums}
-.ph-name{font-size:.95rem;font-weight:700;color:var(--hi)}
-.ph-badge{font-size:.72rem;padding:2px 8px;border-radius:10px;font-weight:600}
-.bd-done{background:rgba(255,255,255,.06);color:var(--muted);border:1px solid var(--border)}
-.bd-active{background:rgba(228,237,245,.14);color:var(--hi);border:1px solid rgba(228,237,245,.4)}
-.bd-future{background:transparent;color:var(--muted);border:1px dashed var(--border)}
-.ph-desc{font-size:.86rem;color:var(--muted);line-height:1.65;margin-top:4px}
-.ph-desc a{color:var(--foam);text-decoration:underline;text-underline-offset:3px}
-
-/* ── TEAM（成員色只用在這裡的卡片頂線與標籤） ── */
-.team-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:18px;margin-top:32px}
-.member-card{background:var(--card);border:1px solid var(--border);border-radius:14px;padding:24px;position:relative;overflow:hidden;transition:transform .3s,box-shadow .3s}
-.member-card:hover{transform:translateY(-5px);box-shadow:0 12px 32px rgba(0,0,0,.5)}
-.member-card[data-who="terry"]{border-top:3px solid var(--terry)}
-.member-card[data-who="miles"]{border-top:3px solid var(--miles)}
-.member-card[data-who="wayne"]{border-top:3px solid var(--wayne)}
-.member-card[data-who="wesley"]{border-top:3px solid var(--wesley)}
-.member-avatar{width:48px;height:48px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:1.4rem;margin-bottom:14px;background:rgba(255,255,255,.05)}
-.member-name{font-size:1.15rem;font-weight:700;color:var(--hi);margin-bottom:2px}
-.member-role{font-size:.78rem;color:var(--muted);margin-bottom:12px}
-.member-dna{font-size:.86rem;color:var(--text);line-height:1.6;margin-bottom:14px}
-.member-tags{display:flex;flex-wrap:wrap;gap:6px}
-.tag{padding:3px 9px;border-radius:20px;font-size:.75rem;background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.1);color:var(--muted)}
-.member-card[data-who="terry"] .tag{color:var(--terry);border-color:rgba(243,156,18,.35);background:rgba(243,156,18,.08)}
-.member-card[data-who="miles"] .tag{color:#5dade2;border-color:rgba(41,128,185,.4);background:rgba(41,128,185,.1)}
-.member-card[data-who="wayne"] .tag{color:#3ccf7c;border-color:rgba(39,174,96,.35);background:rgba(39,174,96,.08)}
-.member-card[data-who="wesley"] .tag{color:#c39bd3;border-color:rgba(142,68,173,.45);background:rgba(142,68,173,.12)}
-.formula-banner{background:rgba(255,255,255,.02);border:1px solid var(--border);border-radius:14px;padding:28px;text-align:center;margin-top:48px}
-.formula-text{font:900 clamp(.95rem,2.5vw,1.35rem)/1.4 var(--f-d);color:var(--hi);letter-spacing:.04em}
-.formula-text .op{color:var(--muted);margin:0 10px}
-.team-motto{color:var(--muted);font-size:.9rem;margin-top:14px}
-
-/* ── WEALTH ── */
-.wealth-tabs{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:24px}
-.wtab{padding:7px 16px;border-radius:20px;font-size:.82rem;font-family:inherit;cursor:pointer;border:1px solid var(--border);background:transparent;color:var(--muted);transition:.2s}
-.wtab.on{background:rgba(228,237,245,.12);border-color:rgba(228,237,245,.4);color:var(--hi)}
+/* ④ 財富儀表板、⑥ 生活：分段切換（取代膠囊） */
+.wealth-tabs{margin-bottom:var(--s-5)}
+.exp-cats{margin-bottom:var(--s-3)}
+.kf-seg>.on{background:var(--ink);color:var(--bg)}
 .w-panel{display:none}.w-panel.on{display:block}
-.heart-card{background:var(--card);border:1px solid var(--border);border-radius:12px;padding:16px 18px;margin-bottom:10px;display:flex;justify-content:space-between;align-items:center;gap:12px}
-.heart-card .hc-text{font-size:.88rem;color:var(--text);line-height:1.6;flex:1}
-.heart-card .hc-cat{font-size:.72rem;color:var(--muted);margin-top:4px}
-.heart-btn{padding:5px 12px;border-radius:20px;font-size:.72rem;cursor:pointer;border:1px solid var(--border);background:transparent;color:var(--muted);white-space:nowrap;transition:.2s}
-.heart-btn.done{background:rgba(228,237,245,.12);border-color:rgba(228,237,245,.35);color:var(--hi)}
-
-/* ── EXPENSE ── */
-.exp-cats{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:12px}
-.cat-btn{padding:5px 12px;border-radius:16px;font-size:.78rem;font-family:inherit;cursor:pointer;border:1px solid var(--border);background:transparent;color:var(--muted);transition:.2s}
-.cat-btn.on{background:rgba(228,237,245,.12);border-color:rgba(228,237,245,.4);color:var(--hi)}
-.exp-list{max-height:200px;overflow-y:auto;margin-top:12px}
-.exp-item{display:flex;justify-content:space-between;align-items:center;padding:7px 0;border-bottom:1px solid rgba(255,255,255,.05);font-size:.84rem}
+.exp-list{max-height:200px;overflow-y:auto;margin-top:var(--s-3)}
+.exp-item{display:flex;justify-content:space-between;align-items:center;gap:var(--s-3);padding:7px 0;border-bottom:1px solid var(--rule);font-size:var(--fs-3)}
 .exp-item:last-child{border-bottom:none}
-.exp-item .ei-cat{font-size:.72rem;color:var(--muted);margin-top:2px}
-.exp-item .ei-amt{color:var(--hi);font-weight:700;font-family:var(--f-n);font-variant-numeric:tabular-nums}
-.pie-wrap{position:relative;margin:16px auto 0;width:140px;height:140px}
-.budget-bar{height:6px;background:rgba(255,255,255,.08);border-radius:3px;overflow:hidden;margin-top:6px}
-.budget-fill{height:100%;border-radius:3px;transition:width .4s,background .4s}
+.exp-item .ei-cat{font:600 var(--fs-1)/1.4 var(--f-n);color:var(--ink-2);margin-top:2px}
+.exp-item .ei-amt{color:var(--ink);font-weight:700;font-family:var(--f-n);font-variant-numeric:tabular-nums;white-space:nowrap}
 
-/* ── FOOTER：統一一行 ── */
-footer{position:relative;z-index:1;padding:22px max(20px,env(safe-area-inset-right,0px)) calc(22px + env(safe-area-inset-bottom,0px)) max(20px,env(safe-area-inset-left,0px));border-top:1px solid var(--border)}
-.foot-line{max-width:1200px;margin:0 auto;display:flex;align-items:center;justify-content:center;gap:10px;flex-wrap:wrap;font-size:.84rem;color:var(--muted);text-align:center}
-.foot-line .brand-seal svg{width:24px;height:24px}
-.foot-line .brand-seal{border-radius:6px}
-.foot-line b{color:var(--hi);font-weight:700}
-.foot-line .sep{opacity:.5}
+/* ⑦ 船員名冊 */
+.crew{margin-top:var(--s-2);border-bottom:1px solid var(--rule-2)}
+.crew-row{display:grid;grid-template-columns:auto minmax(0,15rem) minmax(0,1fr);gap:var(--s-2) var(--s-5);align-items:start;border-top:1px solid var(--rule-2);padding:var(--s-4) 0}
+.crew-row .kf-chop{color:var(--c);border-color:var(--c);margin-top:2px}
+.crew-name{font:700 var(--fs-5)/1.3 var(--f-d);color:var(--ink)}
+.crew-role{font-size:var(--fs-2);color:var(--ink-2);margin-top:2px}
+.crew-dna{font-size:var(--fs-4);color:var(--ink)}
+.crew-tags{display:flex;flex-wrap:wrap;gap:6px;margin-top:var(--s-2)}
+@media(max-width:640px){.crew-row{grid-template-columns:auto minmax(0,1fr)}.crew-body{grid-column:2}}
+.formula{margin-top:var(--s-7);padding:var(--s-5) 0;border-top:1px solid var(--rule-2);border-bottom:1px solid var(--rule)}
+.formula-text{font:900 var(--fs-6)/1.4 var(--f-d);color:var(--ink);letter-spacing:.04em}
+.formula-text .op{color:var(--ink-3);margin:0 10px;font-family:var(--f-n)}
+.formula .src{color:var(--ink-2);font-size:var(--fs-3);margin-top:var(--s-2)}
+.formula .motto{color:var(--ink-2);font-size:var(--fs-3);margin-top:var(--s-1)}
+
+/* 頁尾 */
+.kf-foot b{color:#fff;font-weight:700}
+.kf-foot .foot-seal{display:inline-flex}
 
 @media(max-width:600px){
-  .brand-in{padding-top:10px;padding-bottom:10px;padding-left:max(14px,env(safe-area-inset-left,0px));padding-right:max(14px,env(safe-area-inset-right,0px));gap:8px}
-  .brand-l{gap:6px}
-  .brand-seal svg,.work-mark{width:28px;height:28px}
-  .brand-seal,.work-mark{border-radius:7px}
-  .work-mark{font-size:15px}
-  .brand-name{font-size:15px;letter-spacing:0}
-  .brand-unit{font-size:11px}
-  .brand-fig{font-size:20px}
-  .brand-cap{display:none}
-  .tab-bar{padding:0 6px}
-  .tab-btn{padding:0 10px;font-size:.78rem;height:42px}
-  #hero{padding:48px 14px 36px}
-  .page{padding:32px 14px 40px}
-  .two-col{grid-template-columns:1fr}
+  .tab-btn{padding:0 9px}
+  .card,.tool-card{padding:var(--s-4)}
 }
 </style>
 </head>
-<body>
-<svg width="0" height="0" style="position:absolute" aria-hidden="true">
-  <symbol id="seal" viewBox="0 0 48 48">
-    <rect x="1" y="1" width="46" height="46" rx="11" fill="#d93a1f"/>
-    <text x="24" y="22" text-anchor="middle" font-family="Red Hat Display,Segoe UI,sans-serif" font-weight="800" font-size="15" fill="#fff">JW</text>
-    <path d="M9 30c5-4 10 4 15 0s10-4 15 0M9 37c5-4 10 4 15 0s10-4 15 0" fill="none" stroke="#fff" stroke-width="2.6" stroke-linecap="round"/>
-  </symbol>
+<body class="kf kf-grid">
+<svg xmlns="http://www.w3.org/2000/svg" width="0" height="0" style="position:absolute" aria-hidden="true">
+  <!-- KF-V2 海圖線描符號 sprite：20×20、線寬 1.5、顏色跟隨 currentColor。
+       用法：<svg class="kf-icon"><use href="#kf-anchor"/></svg>（sprite 請 inline 貼在 <body> 開頭）
+       11 組：錨、旗號、浮標、燈塔、暗礁、潮流箭頭、測深點、羅經花、港口、日誌、日航／夜航（日、月兩個 symbol 算一組） -->
+  <symbol id="kf-anchor" viewBox="0 0 20 20"><g fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="10" cy="3.6" r="1.6"/><path d="M10 5.2V17.2M6.6 8.2H13.4M3.6 12.4Q4.4 17.2 10 17.2T16.4 12.4M2.4 13.8 3.6 12.4 5 13.4M15 13.4 16.4 12.4 17.6 13.8"/></g></symbol>
+  <symbol id="kf-flag" viewBox="0 0 20 20"><g fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M5 18V2.5"/><path d="M5 3H15.5L12.8 6.6 15.5 10.2H5"/></g></symbol>
+  <symbol id="kf-buoy" viewBox="0 0 20 20"><g fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M7 14.6 10 3.6 13 14.6Z"/><path d="M8.1 10.6H11.9"/><path d="M2.5 17.4Q4.3 16.2 6.1 17.4T9.7 17.4 13.3 17.4 16.9 17.4"/></g></symbol>
+  <symbol id="kf-light" viewBox="0 0 20 20"><g fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M8 17 8.8 7.4H11.2L12 17Z"/><path d="M8.6 7.4V5.2H11.4V7.4M9 5.2 10 3.6 11 5.2"/><path d="M13.6 5.4 17.2 4M13.6 7.2 17.2 8.4M6.4 5.4 2.8 4M6.4 7.2 2.8 8.4M5.4 17H14.6"/></g></symbol>
+  <symbol id="kf-reef" viewBox="0 0 20 20"><g fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><path d="M10 3.5V16.5M3.5 10H16.5"/></g><g fill="currentColor"><circle cx="6" cy="6" r="1.1"/><circle cx="14" cy="6" r="1.1"/><circle cx="6" cy="14" r="1.1"/><circle cx="14" cy="14" r="1.1"/></g></symbol>
+  <symbol id="kf-arrow" viewBox="0 0 20 20"><g fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M3 10H16.6M12.8 6.4 16.6 10 12.8 13.6"/><path d="M3 10 1.8 7.4M5.6 10 4.4 7.4M8.2 10 7 7.4"/></g></symbol>
+  <symbol id="kf-sound" viewBox="0 0 20 20"><circle cx="4.8" cy="10" r="1.7" fill="currentColor"/><g fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M9 7.2 10.4 6V14.2"/><path d="M13 8Q13.6 6 15.4 6.2T16.6 8.6Q16 10.4 13 14.2H17"/></g></symbol>
+  <symbol id="kf-rose" viewBox="0 0 20 20"><g fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"><path d="M10 1.5 11.8 8.2 18.5 10 11.8 11.8 10 18.5 8.2 11.8 1.5 10 8.2 8.2Z"/><circle cx="10" cy="10" r="1.2"/></g></symbol>
+  <symbol id="kf-port" viewBox="0 0 20 20"><g fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M3.6 16A6.6 6.6 0 0 1 8.4 9.6M11.6 9.6A6.6 6.6 0 0 1 16.4 16"/><path d="M10 2.6V11.4M7.8 9.2 10 11.4 12.2 9.2"/><path d="M1.8 17.6H18.2"/></g></symbol>
+  <symbol id="kf-log" viewBox="0 0 20 20"><g fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M10 5.4C8 4 5 3.8 2.5 4.5V16C5 15.3 8 15.5 10 16.9 12 15.5 15 15.3 17.5 16V4.5C15 3.8 12 4 10 5.4Z"/><path d="M10 5.4V16.9M4.6 8H8M4.6 10.6H8M12 8H15.4"/></g></symbol>
+  <symbol id="kf-sun" viewBox="0 0 20 20"><g fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><circle cx="10" cy="10" r="3.4"/><path d="M10 2V3.8M10 16.2V18M2 10H3.8M16.2 10H18M4.3 4.3 5.6 5.6M14.4 14.4 15.7 15.7M4.3 15.7 5.6 14.4M14.4 5.6 15.7 4.3"/></g></symbol>
+  <symbol id="kf-moon" viewBox="0 0 20 20"><path d="M15.8 12.6A6.6 6.6 0 0 1 7.4 4.2 6.6 6.6 0 1 0 15.8 12.6Z" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/></symbol>
+  <!-- 品牌洋流章（規範 v1.1 原樣，供頁首使用） -->
+  <symbol id="seal" viewBox="0 0 48 48"><rect x="1" y="1" width="46" height="46" rx="11" fill="#d93a1f"/><text x="24" y="22" text-anchor="middle" font-family="Red Hat Display,Segoe UI,sans-serif" font-weight="800" font-size="15" fill="#fff">JW</text><path d="M9 30c5-4 10 4 15 0s10-4 15 0M9 37c5-4 10 4 15 0s10-4 15 0" fill="none" stroke="#fff" stroke-width="2.6" stroke-linecap="round"/></symbol>
 </svg>
 
-<!-- 品牌頁首色帶：洋流章（回站台頂端）＋作品章「站」；右側為財富藍圖進度 -->
-<header class="brand-band" id="top">
-  <svg class="band-flow" viewBox="0 0 1200 80" preserveAspectRatio="none" aria-hidden="true">
-    <path d="M0 52 C200 30 400 70 600 48 S1000 26 1200 46" stroke="rgba(82,211,193,.14)" stroke-width="18"/>
-    <path class="flow" d="M0 52 C200 30 400 70 600 48 S1000 26 1200 46" stroke="rgba(82,211,193,.55)" stroke-width="1.6"/>
-    <path class="flow" d="M0 28 C220 12 420 44 640 26 S1000 8 1200 22" stroke="rgba(207,230,245,.16)" stroke-width="1.2" style="animation-duration:12s"/>
-    <path class="flow" d="M0 72 C240 58 460 84 660 68 S1020 52 1200 66" stroke="rgba(207,230,245,.12)" stroke-width="1.2" style="animation-duration:15s"/>
-  </svg>
-  <div class="brand-in">
-    <div class="brand-l">
-      <a class="brand-seal" href="#blueprint" data-home title="回站台頂端" aria-label="回 Magic Lab 站台頂端"><svg aria-hidden="true"><use href="#seal"/></svg></a>
-      <span class="work-mark" aria-hidden="true">站</span>
-      <span class="brand-txt"><span class="brand-name">Magic Lab 站台</span><span class="brand-unit">先鋒號 Pathfinder</span></span>
-    </div>
-    <div class="brand-r" title="財富藍圖目前進度">
-      <span class="brand-fig" id="brand-phase"><small>Phase</small>4／6</span>
-      <span class="brand-cap">V10 進行中</span>
+<!-- 頁首色帶：洋流章（只回站台頂端）＋作品章「站」；右側財富藍圖進度＋日航／夜航 -->
+<header class="kf-band" id="top">
+<svg xmlns="http://www.w3.org/2000/svg" class="kf-current" viewBox="0 0 1200 120" preserveAspectRatio="none" aria-hidden="true" focusable="false">
+  <!-- KF-V2 頁首洋流：7 條平行細流線，由左下往右上（黑潮由南往北）。
+       只有中間第 4 條（.flow）流動；prefers-reduced-motion 時靜止。
+       建議 inline 貼進頁首色帶（外連 <img> 時部分瀏覽器不跑 CSS 動畫）。 -->
+  <style>
+    .kf-current path{fill:none;stroke-linecap:round;vector-effect:non-scaling-stroke}
+    .kf-current .flow{stroke-dasharray:2 10;animation:kf-drift 24s linear infinite}
+    @keyframes kf-drift{to{stroke-dashoffset:-240}}
+    @media (prefers-reduced-motion:reduce){.kf-current .flow{animation:none}}
+  </style>
+  <g stroke="#cfe6f5" stroke-width="1">
+    <path d="M0 74C260 74 420 22 660 30S1020 4 1200 -8" stroke-opacity=".12"/>
+    <path d="M0 84C260 84 420 32 660 40S1020 14 1200 2" stroke-opacity=".24"/>
+    <path d="M0 94C260 94 420 42 660 50S1020 24 1200 12" stroke-opacity=".16"/>
+    <path d="M0 114C260 114 420 62 660 70S1020 44 1200 32" stroke-opacity=".16"/>
+    <path d="M0 124C260 124 420 72 660 80S1020 54 1200 42" stroke-opacity=".32"/>
+    <path d="M0 134C260 134 420 82 660 90S1020 64 1200 52" stroke-opacity=".12"/>
+  </g>
+  <path class="flow" d="M0 104C260 104 420 52 660 60S1020 34 1200 22" stroke="#52d3c1" stroke-width="1.5"/>
+</svg>
+  <div class="kf-band-in">
+    <a class="kf-brand" href="#blueprint" data-home title="回站台頂端" aria-label="回 Magic Lab 站台頂端">
+      <svg class="kf-seal" aria-hidden="true"><use href="#seal"/></svg>
+      <span class="kf-mark" aria-hidden="true">站</span>
+      <span class="brand-txt"><span class="kf-band-name">Magic Lab 站台</span><span class="kf-band-sub">先鋒號 Pathfinder · Kuroshio Fleet</span></span>
+    </a>
+    <div class="kf-band-r">
+      <div class="kf-band-fig" title="財富藍圖目前進度"><b id="brand-phase">4／6</b><span>Phase · V10 進行中</span></div>
+      <div class="kf-seg theme-seg" role="group" aria-label="切換日航／夜航">
+        <button type="button" data-theme-set="day" aria-pressed="false" aria-label="日航（淺色）"><svg class="kf-icon kf-icon--s" aria-hidden="true"><use href="#kf-sun"/></svg><span class="kf-btn-label">日航</span></button>
+        <button type="button" data-theme-set="night" aria-pressed="false" aria-label="夜航（深色）"><svg class="kf-icon kf-icon--s" aria-hidden="true"><use href="#kf-moon"/></svg><span class="kf-btn-label">夜航</span></button>
+      </div>
     </div>
   </div>
+  <div class="kf-band-note" aria-hidden="true"><svg class="kf-icon"><use href="#kf-arrow"/></svg>黑潮 2.5 kn</div>
 </header>
 
 <nav class="tab-nav" aria-label="站台分頁">
     <div class="tab-bar">
-      <button class="tab-btn active" onclick="showTab('blueprint')">① 藍圖</button>
-      <button class="tab-btn" onclick="showTab('monthly')">② 月複利</button>
-      <button class="tab-btn" onclick="showTab('compound')">③ 複利計算</button>
-      <button class="tab-btn" onclick="showTab('wealth')">④ 財富儀表板</button>
-      <button class="tab-btn" onclick="showTab('work')">⑤ 工作自由</button>
-      <button class="tab-btn" onclick="showTab('life')">⑥ 生活儀表板</button>
-      <button class="tab-btn" onclick="showTab('team')">⑦ 團隊</button>
+      <button class="tab-btn active" onclick="showTab('blueprint')"><span class="num">01</span>藍圖</button>
+      <button class="tab-btn" onclick="showTab('monthly')"><span class="num">02</span>月複利</button>
+      <button class="tab-btn" onclick="showTab('compound')"><span class="num">03</span>複利計算</button>
+      <button class="tab-btn" onclick="showTab('wealth')"><span class="num">04</span>財富儀表板</button>
+      <button class="tab-btn" onclick="showTab('work')"><span class="num">05</span>工作自由</button>
+      <button class="tab-btn" onclick="showTab('life')"><span class="num">06</span>生活儀表板</button>
+      <button class="tab-btn" onclick="showTab('team')"><span class="num">07</span>船員名冊</button>
     </div>
 </nav>
 
-<!-- ① 藍圖 -->
+<!-- 01 藍圖：航線總圖 -->
 <div id="page-blueprint" class="page active">
-  <div id="hero">
-    <h1 class="hero-title">Magic Lab</h1>
-    <p class="hero-sub">先鋒號 Pathfinder 四位船員——<strong>Terry × Miles × Wayne × Wesley</strong><br>以《複利效應》為核心，打造通往工作、財富、生活、人生自由的引擎。</p>
-  </div>
-  <div class="page-inner" style="padding-top:0">
-    <div class="sec-tag">Terry × Miles 藍圖規劃</div>
-    <h2 class="sec-title">探索財富藍圖</h2>
-    <p class="sec-sub">六個階段，從 Detail Design 到全方位人生自由。</p>
-    <div class="phase-list">
-      <div class="phase-item done"><div class="phase-dot">✓</div><div><div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-bottom:4px"><span class="ph-num">Phase 1</span><span class="ph-name">Detail Design Phase</span><span class="ph-badge bd-done">已完成</span></div><div class="ph-desc">V6.9.12 穩定版。介面優化完成，研讀 Claude Code，確立自動化開發基礎。</div></div></div>
-      <div class="phase-item done"><div class="phase-dot">✓</div><div><div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-bottom:4px"><span class="ph-num">Phase 2</span><span class="ph-name">Working Prototype Phase</span><span class="ph-badge bd-done">已完成</span></div><div class="ph-desc">V7.x 完成。導入 Claude Code、選股邏輯升級、付費工具整合、自動化擴充。</div></div></div>
-      <div class="phase-item done"><div class="phase-dot">✓</div><div><div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-bottom:4px"><span class="ph-num">Phase 3</span><span class="ph-name">First Factory Prototype</span><span class="ph-badge bd-done">部分完成</span></div><div class="ph-desc">V8.x。題材分析引入、量化模型初探、Magic Lab 四人 Skill 建立完成；輿情分析僅有規劃，尚無對應的抓取程式。</div></div></div>
-      <div class="phase-item active"><div class="phase-dot"></div><div><div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-bottom:4px"><span class="ph-num">Phase 4</span><span class="ph-name">Final Factory Prototype · V10</span><span class="ph-badge bd-active">進行中 · 延後</span></div><div class="ph-desc">V10「Final Factory Prototype」原訂 9 月發行，現延後並待重訂日期。三大主軸整合——全台股覆蓋 × 深度研究整合 × 量化模型強化。126 個交易日閘門預計 2026-11 上旬解鎖，屆時四大魚池（23 檔）與 ocean 池（201 檔），共 224 筆訊號才能完整回算報酬（vs. TWII）；目前報酬欄位尚未計算。<a href="Terry/v10-release-blueprint.html">→ 發行藍圖</a></div></div></div>
-      <div class="phase-item"><div class="phase-dot"></div><div><div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-bottom:4px"><span class="ph-num">Phase 5</span><span class="ph-name">Pilot Run Phase</span><span class="ph-badge bd-future">願景 · 未排程</span></div><div class="ph-desc">V11.x 旗艦構想。啟動前提：Phase 4 的回測報酬填充與魚池績效報告完成。方向包含人工確認的下單輔助、更多 Agent 自動化；商業化受眾與時程尚未決定。</div></div></div>
-      <div class="phase-item"><div class="phase-dot">∞</div><div><div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-bottom:4px"><span class="ph-num">Phase 6</span><span class="ph-name">MP Phase — 終極目標</span><span class="ph-badge bd-future">願景</span></div><div class="ph-desc">AI Agent 全面運作，工作自由 × 財富自由 × 生活自由 × 人生自由。目前為方向性願景，尚未訂定衡量指標與時程。</div></div></div>
+  <section class="kf-loghead"><div class="kf-in">
+    <p class="kf-eyebrow">Pathfinder · 先鋒號 · Magic Lab 站台</p>
+    <h1 class="kf-h1">航線總圖</h1>
+    <p class="kf-logline"><span>現況 2026-12-06</span><span>Phase 4／6</span><span>V10 延後・待重訂日期</span><span class="kf-live">航行中</span></p>
+    <p class="lead kf-prose">先鋒號 Pathfinder 四位船員 Terry、Miles、Wayne、Wesley，以《複利效應》為核心，打造通往工作、財富、生活、人生自由的引擎。六個港口，從 Detail Design 到全方位人生自由。</p>
+  </div></section>
+  <div class="page-inner">
+    <div class="route-box kf-neat kf-coords" data-tl="CHART 01 · 財富藍圖航線" data-br="PHASE 1–6">
+      <ol class="kf-route" id="route" aria-label="財富藍圖六個港口">
+        <li class="is-past"><span class="kf-log">PHASE 1</span><b>Detail Design</b><small>已完成</small></li>
+        <li class="is-past"><span class="kf-log">PHASE 2</span><b>Working Prototype</b><small>已完成</small></li>
+        <li class="is-past"><span class="kf-log">PHASE 3</span><b>First Factory Prototype</b><small>部分完成</small></li>
+        <li class="is-now" aria-current="step"><span class="kf-log">PHASE 4</span><b>Final Factory Prototype</b><small><svg class="kf-icon kf-icon--s" aria-hidden="true"><use href="#kf-flag"/></svg>船位・V10 進行中</small></li>
+        <li><span class="kf-log">PHASE 5</span><b>Pilot Run</b><small>願景・未排程</small></li>
+        <li><span class="kf-log">PHASE 6</span><b>MP 終極目標</b><small>願景</small></li>
+      </ol>
+    </div>
+
+    <div class="kf-sec-h"><div class="kf-scale"></div><p class="kf-eyebrow">Log · Terry × Miles 藍圖規劃</p><h2 class="kf-h2">航海日誌：六個港口</h2></div>
+    <div class="log-list">
+      <article class="kf-entry"><div class="kf-entry-h"><h3 class="kf-h3"><span class="ph-no">P1</span>Detail Design Phase</h3><span class="kf-tag">已完成</span></div><p>V6.9.12 穩定版。介面優化完成，研讀 Claude Code，確立自動化開發基礎。</p></article>
+      <article class="kf-entry"><div class="kf-entry-h"><h3 class="kf-h3"><span class="ph-no">P2</span>Working Prototype Phase</h3><span class="kf-tag">已完成</span></div><p>V7.x 完成。導入 Claude Code、選股邏輯升級、付費工具整合、自動化擴充。</p></article>
+      <article class="kf-entry"><div class="kf-entry-h"><h3 class="kf-h3"><span class="ph-no">P3</span>First Factory Prototype</h3><span class="kf-tag">部分完成</span></div><p>V8.x。題材分析引入、量化模型初探、Magic Lab 四人 Skill 建立完成；輿情分析僅有規劃，尚無對應的抓取程式。</p></article>
+      <article class="kf-entry is-now"><div class="kf-entry-h"><h3 class="kf-h3"><span class="ph-no">P4</span>Final Factory Prototype · V10</h3><span class="kf-tag"><svg class="kf-icon kf-icon--s" aria-hidden="true"><use href="#kf-flag"/></svg>進行中 · 延後</span></div><p>V10「Final Factory Prototype」原訂 9 月發行，現延後並待重訂日期。三大主軸整合——全台股覆蓋 × 深度研究整合 × 量化模型強化。126 個交易日閘門預計 2026-11 上旬解鎖，屆時四大魚池（23 檔）與 ocean 池（201 檔），共 224 筆訊號才能完整回算報酬（vs. TWII）；目前報酬欄位尚未計算。<a href="Terry/v10-release-blueprint.html">→ 發行藍圖</a></p></article>
+      <article class="kf-entry"><div class="kf-entry-h"><h3 class="kf-h3"><span class="ph-no">P5</span>Pilot Run Phase</h3><span class="kf-tag">願景 · 未排程</span></div><p>V11.x 旗艦構想。啟動前提：Phase 4 的回測報酬填充與魚池績效報告完成。方向包含人工確認的下單輔助、更多 Agent 自動化；商業化受眾與時程尚未決定。</p></article>
+      <article class="kf-entry"><div class="kf-entry-h"><h3 class="kf-h3"><span class="ph-no">P6</span>MP Phase — 終極目標</h3><span class="kf-tag">願景</span></div><p>AI Agent 全面運作，工作自由 × 財富自由 × 生活自由 × 人生自由。目前為方向性願景，尚未訂定衡量指標與時程。</p></article>
     </div>
   </div>
 </div>
 
-<!-- ② 月複利 -->
+
+<!-- 02 月複利 -->
 <div id="page-monthly" class="page">
   <div class="page-inner">
+    <div class="kf-scale"></div>
     <div class="sec-tag">Wesley 特製 · Team Stock 專屬</div>
     <h2 class="sec-title">Team Stock 月複利計算器</h2>
     <p class="sec-sub">每月本金 + 資本利得全數滾入下月，感受複利加速的威力。</p>
@@ -272,17 +564,17 @@ footer{position:relative;z-index:1;padding:22px max(20px,env(safe-area-inset-rig
         <div class="input-group"><label>初始本金<span id="ts-lbl-p">100,000 元</span></label><input type="range" id="ts-sl-p" min="10000" max="2000000" step="5000" value="100000"></div>
         <div class="input-group"><label>每月加碼<span id="ts-lbl-m">0 元</span></label><input type="range" id="ts-sl-m" min="0" max="50000" step="1000" value="0"></div>
         <div class="input-group"><label>模擬月數<span id="ts-lbl-mo">12 個月</span></label><input type="range" id="ts-sl-mo" min="1" max="60" step="1" value="12"></div>
-        <div style="background:rgba(228,237,245,.08);border:1px solid rgba(228,237,245,.2);border-radius:10px;padding:12px 14px;margin-top:8px">
+        <div style="border-top:1px solid var(--rule-2);border-bottom:1px solid var(--rule);padding:12px 0;margin-top:8px">
           <div style="font-size:.75rem;color:var(--muted);margin-bottom:4px">固定月報酬率</div>
           <div class="num" style="font-size:1.5rem;color:var(--hi)">10.00 %</div>
           <div style="font-size:.7rem;color:var(--muted);margin-top:2px">年化等效 213.8%</div>
         </div>
       </div>
-      <div class="card" style="border-color:rgba(228,237,245,.25)">
+      <div class="card kf-panel--sig">
         <div class="metric-grid" id="ts-metrics"></div>
         <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:16px" id="ts-compare"></div>
         <div style="font-size:.72rem;color:var(--muted);margin-bottom:6px;letter-spacing:.06em;text-transform:uppercase">每月明細</div>
-        <div style="max-height:220px;overflow-y:auto;border-radius:8px;border:1px solid var(--border)">
+        <div style="max-height:220px;overflow-y:auto;border-radius:var(--r-1);border:1px solid var(--border)">
           <table style="width:100%;border-collapse:collapse;font-size:.76rem">
             <thead><tr style="background:var(--panel2);position:sticky;top:0">
               <th style="padding:7px 8px;text-align:left;color:var(--muted);font-weight:500;border-bottom:1px solid var(--border)">月</th>
@@ -296,19 +588,20 @@ footer{position:relative;z-index:1;padding:22px max(20px,env(safe-area-inset-rig
         </div>
         <div style="margin-top:14px">
           <div style="display:flex;justify-content:space-between;font-size:.75rem;color:var(--muted);margin-bottom:4px"><span>本金佔比</span><span id="ts-p-pct" style="color:var(--hi)">—</span></div>
-          <div style="height:5px;background:rgba(255,255,255,.06);border-radius:3px;overflow:hidden;margin-bottom:8px"><div id="ts-bar-p" style="height:100%;background:var(--muted);border-radius:3px;transition:width .4s"></div></div>
+          <div style="height:5px;background:var(--rule);overflow:hidden;margin-bottom:8px"><div id="ts-bar-p" style="height:100%;background:var(--ink-3)"></div></div>
           <div style="display:flex;justify-content:space-between;font-size:.75rem;color:var(--muted);margin-bottom:4px"><span>複利收益佔比</span><span id="ts-g-pct" style="color:var(--hi)">—</span></div>
-          <div style="height:5px;background:rgba(255,255,255,.06);border-radius:3px;overflow:hidden"><div id="ts-bar-g" style="height:100%;background:var(--hi);border-radius:3px;transition:width .4s"></div></div>
+          <div style="height:5px;background:var(--rule);overflow:hidden"><div id="ts-bar-g" style="height:100%;background:var(--sub-ink)"></div></div>
         </div>
-        <div id="ts-note" style="font-size:.75rem;color:var(--muted);padding:9px 12px;background:rgba(228,237,245,.05);border:1px solid rgba(228,237,245,.15);border-radius:8px;margin-top:12px;line-height:1.6"></div>
+        <div id="ts-note" style="font-size:13px;color:var(--muted);padding:9px 0 0;border-top:1px solid var(--rule);margin-top:12px;line-height:1.6"></div>
       </div>
     </div>
   </div>
 </div>
 
-<!-- ③ 複利計算 -->
+<!-- 03 複利計算 -->
 <div id="page-compound" class="page">
   <div class="page-inner">
+    <div class="kf-scale"></div>
     <div class="sec-tag">Miles × Wesley 聯合出品</div>
     <h2 class="sec-title">複利計算器</h2>
     <p class="sec-sub">調整參數，即時看到你的財富複利曲線。</p>
@@ -320,7 +613,7 @@ footer{position:relative;z-index:1;padding:22px max(20px,env(safe-area-inset-rig
         <div class="input-group"><label>投資年數<span id="lbl-y">20 年</span></label><input type="range" id="sl-y" min="1" max="40" step="1" value="20"></div>
       </div>
       <div class="card">
-        <div style="text-align:center;padding:16px 0 20px;border-bottom:1px solid var(--border);margin-bottom:16px">
+        <div style="padding:4px 0 20px;border-bottom:1px solid var(--border);margin-bottom:16px">
           <div id="r-label" style="font-size:.82rem;color:var(--muted);margin-bottom:6px">20 年後期末資產</div>
           <div id="r-final" class="hero-num" style="font-size:2.4rem">—</div>
         </div>
@@ -331,9 +624,9 @@ footer{position:relative;z-index:1;padding:22px max(20px,env(safe-area-inset-rig
           <div class="metric-box"><div class="ml">複利等級</div><div class="mv" id="r-level">—</div></div>
         </div>
         <div>
-          <div style="display:flex;justify-content:space-between;padding:8px 0;border-bottom:1px solid rgba(255,255,255,.05);font-size:.85rem"><span style="color:var(--muted)">5 年里程碑</span><span style="color:var(--hi);font-weight:600" id="ms5">—</span></div>
-          <div style="display:flex;justify-content:space-between;padding:8px 0;border-bottom:1px solid rgba(255,255,255,.05);font-size:.85rem"><span style="color:var(--muted)">10 年里程碑</span><span style="color:var(--hi);font-weight:600" id="ms10">—</span></div>
-          <div style="display:flex;justify-content:space-between;padding:8px 0;border-bottom:1px solid rgba(255,255,255,.05);font-size:.85rem"><span style="color:var(--muted)">15 年里程碑</span><span style="color:var(--hi);font-weight:600" id="ms15">—</span></div>
+          <div style="display:flex;justify-content:space-between;padding:8px 0;border-bottom:1px solid var(--rule);font-size:.85rem"><span style="color:var(--muted)">5 年里程碑</span><span style="color:var(--hi);font-weight:600" id="ms5">—</span></div>
+          <div style="display:flex;justify-content:space-between;padding:8px 0;border-bottom:1px solid var(--rule);font-size:.85rem"><span style="color:var(--muted)">10 年里程碑</span><span style="color:var(--hi);font-weight:600" id="ms10">—</span></div>
+          <div style="display:flex;justify-content:space-between;padding:8px 0;border-bottom:1px solid var(--rule);font-size:.85rem"><span style="color:var(--muted)">15 年里程碑</span><span style="color:var(--hi);font-weight:600" id="ms15">—</span></div>
           <div style="display:flex;justify-content:space-between;padding:8px 0;font-size:.85rem"><span style="color:var(--muted)">最終目標</span><span style="color:var(--hi);font-weight:600" id="msfin">—</span></div>
         </div>
       </div>
@@ -341,17 +634,18 @@ footer{position:relative;z-index:1;padding:22px max(20px,env(safe-area-inset-rig
   </div>
 </div>
 
-<!-- ④ 財富儀表板 -->
+<!-- 04 財富儀表板 -->
 <div id="page-wealth" class="page">
   <div class="page-inner">
+    <div class="kf-scale"></div>
     <div class="sec-tag">Wayne × Miles 聯合出品</div>
     <h2 class="sec-title">財富自由儀表板</h2>
     <p class="sec-sub">雙曲線對比、自由日倒數、投資題材雷達、波段紀律心法。</p>
-    <div class="wealth-tabs">
-      <button class="wtab on" onclick="wTab('chart')">📈 雙曲線對比</button>
-      <button class="wtab" onclick="wTab('freedom')">🎯 自由日計算</button>
-      <button class="wtab" onclick="wTab('radar')">🔍 投資題材雷達</button>
-      <button class="wtab" onclick="wTab('discipline')">🧘 波段紀律心法</button>
+    <div class="wealth-tabs kf-seg" role="group" aria-label="財富儀表板分頁">
+      <button class="wtab on" onclick="wTab('chart')">雙曲線對比</button>
+      <button class="wtab" onclick="wTab('freedom')">自由日計算</button>
+      <button class="wtab" onclick="wTab('radar')">投資題材雷達</button>
+      <button class="wtab" onclick="wTab('discipline')">波段紀律心法</button>
     </div>
     <div id="wp-chart" class="w-panel on">
       <div class="two-col" style="align-items:start">
@@ -360,7 +654,7 @@ footer{position:relative;z-index:1;padding:22px max(20px,env(safe-area-inset-rig
           <div class="input-group"><label>每月投入<span id="wc-lbl-m">5,000 元</span></label><input type="range" id="wc-sl-m" min="0" max="30000" step="1000" value="5000"></div>
           <div class="input-group"><label>模擬月數<span id="wc-lbl-mo">24 個月</span></label><input type="range" id="wc-sl-mo" min="6" max="60" step="6" value="24"></div>
           <div style="display:flex;gap:10px;margin-top:8px;font-size:.78rem">
-            <span style="color:var(--sub)">■</span><span style="color:var(--muted)">月複利 10%（主線）</span>
+            <span style="color:var(--sub-ink)">■</span><span style="color:var(--muted)">月複利 10%（主線）</span>
             <span style="color:var(--muted);margin-left:8px">┅</span><span style="color:var(--muted)">年化 8%</span>
           </div>
         </div>
@@ -378,7 +672,7 @@ footer{position:relative;z-index:1;padding:22px max(20px,env(safe-area-inset-rig
           <div class="input-group"><label>目前資產<span id="fd-lbl-now">500,000 元</span></label><input type="range" id="fd-sl-now" min="0" max="10000000" step="100000" value="500000"></div>
           <div class="input-group"><label>每月投入<span id="fd-lbl-save">20,000 元</span></label><input type="range" id="fd-sl-save" min="0" max="100000" step="5000" value="20000"></div>
         </div>
-        <div class="card" style="text-align:center">
+        <div class="card">
           <div style="font-size:.8rem;color:var(--muted);margin-bottom:8px">達標資產</div>
           <div id="fd-target" class="num" style="font-size:2rem;color:var(--hi);margin-bottom:16px">—</div>
           <div style="font-size:.8rem;color:var(--muted);margin-bottom:8px">距離財富自由</div>
@@ -406,28 +700,29 @@ footer{position:relative;z-index:1;padding:22px max(20px,env(safe-area-inset-rig
   </div>
 </div>
 
-<!-- ⑤ 工作自由 -->
+<!-- 05 工作自由 -->
 <div id="page-work" class="page">
   <div class="page-inner">
+    <div class="kf-scale"></div>
     <div class="sec-tag">Wesley 全能出品</div>
     <h2 class="sec-title">工作自由儀表板</h2>
     <p class="sec-sub">六個即開即用工具，資料不離開瀏覽器。</p>
     <div class="tool-grid">
       <div class="tool-card">
-        <div class="tc-head"><div class="tc-icon">📊</div><div><div class="tc-title">Excel 摘要工具</div><div class="tc-sub">貼上數據 → 自動產生摘要與統計</div></div></div>
+        <div class="tc-head"><div class="tc-icon"><svg class="kf-icon" aria-hidden="true"><use href="#kf-sound"/></svg></div><div><div class="tc-title">Excel 摘要工具</div><div class="tc-sub">貼上數據 → 自動產生摘要與統計</div></div></div>
         <textarea id="excel-in" placeholder="貼上數據或表格內容..." style="height:90px"></textarea>
         <div style="display:flex;gap:8px;margin:8px 0"><button class="btn btn-gold btn-sm" onclick="runExcel()">產生摘要</button><button class="btn btn-outline btn-sm" onclick="copyOut('excel-out')">複製</button></div>
         <div id="excel-out" class="out-box" style="min-height:80px"></div>
       </div>
       <div class="tool-card">
-        <div class="tc-head"><div class="tc-icon">✉️</div><div><div class="tc-title">書信生成工具</div><div class="tc-sub">選情境 → 輸入要點 → 生成信件</div></div></div>
+        <div class="tc-head"><div class="tc-icon"><svg class="kf-icon" aria-hidden="true"><use href="#kf-port"/></svg></div><div><div class="tc-title">書信生成工具</div><div class="tc-sub">選情境 → 輸入要點 → 生成信件</div></div></div>
         <select id="letter-type" style="margin-bottom:8px"><option value="formal">正式商務信</option><option value="apology">道歉信</option><option value="thanks">感謝信</option><option value="inquiry">詢問信</option><option value="followup">追蹤信</option></select>
         <textarea id="letter-in" placeholder="輸入信件要點（收件人、主要事項、期望回應...）" style="height:80px"></textarea>
         <div style="display:flex;gap:8px;margin:8px 0"><button class="btn btn-gold btn-sm" onclick="runLetter()">生成信件</button><button class="btn btn-outline btn-sm" onclick="copyOut('letter-out')">複製</button></div>
         <div id="letter-out" class="out-box" style="min-height:80px"></div>
       </div>
       <div class="tool-card">
-        <div class="tc-head"><div class="tc-icon">🌐</div><div><div class="tc-title">AI 翻譯工具</div><div class="tc-sub">10 種語言 · MyMemory API · 免費即時</div></div></div>
+        <div class="tc-head"><div class="tc-icon"><svg class="kf-icon" aria-hidden="true"><use href="#kf-rose"/></svg></div><div><div class="tc-title">AI 翻譯工具</div><div class="tc-sub">10 種語言 · MyMemory API · 免費即時</div></div></div>
         <div style="display:flex;gap:6px;margin-bottom:8px;align-items:center">
           <select id="trans-from" style="flex:1">
             <option value="zh-TW">繁體中文</option>
@@ -462,22 +757,22 @@ footer{position:relative;z-index:1;padding:22px max(20px,env(safe-area-inset-rig
           <span id="trans-status" style="font-size:.78rem;color:var(--muted)"></span>
         </div>
         <div id="trans-out" class="out-box" style="min-height:60px"></div>
-        <div style="font-size:.72rem;color:var(--muted);margin-top:6px;text-align:right">Powered by MyMemory · 免費 5000 字元/日</div>
+        <div style="font-size:12px;color:var(--muted);margin-top:6px">Powered by MyMemory · 免費 5000 字元/日</div>
       </div>
       <div class="tool-card">
-        <div class="tc-head"><div class="tc-icon">📝</div><div><div class="tc-title">會議記錄整理</div><div class="tc-sub">貼上逐字稿 → 結構化整理</div></div></div>
+        <div class="tc-head"><div class="tc-icon"><svg class="kf-icon" aria-hidden="true"><use href="#kf-light"/></svg></div><div><div class="tc-title">會議記錄整理</div><div class="tc-sub">貼上逐字稿 → 結構化整理</div></div></div>
         <textarea id="meeting-in" placeholder="貼上會議逐字稿或筆記..." style="height:90px"></textarea>
         <div style="display:flex;gap:8px;margin:8px 0"><button class="btn btn-gold btn-sm" onclick="runMeeting()">整理記錄</button><button class="btn btn-outline btn-sm" onclick="copyOut('meeting-out')">複製</button></div>
         <div id="meeting-out" class="out-box" style="min-height:80px"></div>
       </div>
       <div class="tool-card">
-        <div class="tc-head"><div class="tc-icon">🎯</div><div><div class="tc-title">任務拆解工具</div><div class="tc-sub">輸入大目標 → 拆解子任務清單</div></div></div>
+        <div class="tc-head"><div class="tc-icon"><svg class="kf-icon" aria-hidden="true"><use href="#kf-flag"/></svg></div><div><div class="tc-title">任務拆解工具</div><div class="tc-sub">輸入大目標 → 拆解子任務清單</div></div></div>
         <textarea id="task-in" placeholder="輸入你的大目標..." style="height:80px"></textarea>
         <div style="display:flex;gap:8px;margin:8px 0"><button class="btn btn-gold btn-sm" onclick="runTask()">拆解任務</button><button class="btn btn-outline btn-sm" onclick="copyOut('task-out')">複製</button></div>
         <div id="task-out" class="out-box" style="min-height:80px"></div>
       </div>
       <div class="tool-card">
-        <div class="tc-head"><div class="tc-icon">📋</div><div><div class="tc-title">週報生成工具</div><div class="tc-sub">輸入本週事項 → 生成結構化週報</div></div></div>
+        <div class="tc-head"><div class="tc-icon"><svg class="kf-icon" aria-hidden="true"><use href="#kf-log"/></svg></div><div><div class="tc-title">週報生成工具</div><div class="tc-sub">輸入本週事項 → 生成結構化週報</div></div></div>
         <textarea id="weekly-in" placeholder="本週完成事項、遇到問題、下週計畫..." style="height:90px"></textarea>
         <div style="display:flex;gap:8px;margin:8px 0"><button class="btn btn-gold btn-sm" onclick="runWeekly()">生成週報</button><button class="btn btn-outline btn-sm" onclick="copyOut('weekly-out')">複製</button></div>
         <div id="weekly-out" class="out-box" style="min-height:80px"></div>
@@ -486,21 +781,22 @@ footer{position:relative;z-index:1;padding:22px max(20px,env(safe-area-inset-rig
   </div>
 </div>
 
-<!-- ⑥ 生活儀表板 -->
+<!-- 06 生活儀表板 -->
 <div id="page-life" class="page">
   <div class="page-inner">
+    <div class="kf-scale"></div>
     <div class="sec-tag">Terry 的生活自由工具組</div>
     <h2 class="sec-title">生活儀表板</h2>
     <p class="sec-sub">五大工具，每人只看到自己的記錄（localStorage 私人儲存）。</p>
     <div class="tool-grid">
       <div class="tool-card">
-        <div class="tc-head"><div class="tc-icon">💳</div><div><div class="tc-title">每日消費支出</div><div class="tc-sub">快速記帳 · 月統計 · 超預算警示</div></div></div>
-        <div class="exp-cats" id="exp-cats">
-          <button class="cat-btn on" onclick="selCat(this,'餐飲')">🍜 餐飲</button>
-          <button class="cat-btn" onclick="selCat(this,'交通')">🚗 交通</button>
-          <button class="cat-btn" onclick="selCat(this,'娛樂')">🎮 娛樂</button>
-          <button class="cat-btn" onclick="selCat(this,'購物')">🛍 購物</button>
-          <button class="cat-btn" onclick="selCat(this,'其他')">📦 其他</button>
+        <div class="tc-head"><div class="tc-icon"><svg class="kf-icon" aria-hidden="true"><use href="#kf-sound"/></svg></div><div><div class="tc-title">每日消費支出</div><div class="tc-sub">快速記帳 · 月統計 · 超預算警示</div></div></div>
+        <div class="exp-cats kf-seg" id="exp-cats" role="group" aria-label="消費分類">
+          <button class="cat-btn on" onclick="selCat(this,'餐飲')">餐飲</button>
+          <button class="cat-btn" onclick="selCat(this,'交通')">交通</button>
+          <button class="cat-btn" onclick="selCat(this,'娛樂')">娛樂</button>
+          <button class="cat-btn" onclick="selCat(this,'購物')">購物</button>
+          <button class="cat-btn" onclick="selCat(this,'其他')">其他</button>
         </div>
         <div style="display:flex;gap:8px;margin-bottom:10px">
           <input type="number" id="exp-amt" placeholder="金額" style="flex:1;width:auto" min="0">
@@ -513,13 +809,13 @@ footer{position:relative;z-index:1;padding:22px max(20px,env(safe-area-inset-rig
         <div style="margin-top:10px;text-align:right"><button class="btn btn-outline btn-sm" onclick="clearExp()">月底清零</button></div>
       </div>
       <div class="tool-card">
-        <div class="tc-head"><div class="tc-icon">🏃</div><div><div class="tc-title">每日運動紀錄</div><div class="tc-sub">記錄運動 · 卡路里 · 本週統計</div></div></div>
-        <div class="exp-cats" id="sport-cats">
-          <button class="cat-btn on" onclick="selSport(this,'跑步')">🏃 跑步</button>
-          <button class="cat-btn" onclick="selSport(this,'健身')">💪 健身</button>
-          <button class="cat-btn" onclick="selSport(this,'游泳')">🏊 游泳</button>
-          <button class="cat-btn" onclick="selSport(this,'瑜伽')">🧘 瑜伽</button>
-          <button class="cat-btn" onclick="selSport(this,'其他')">⚡ 其他</button>
+        <div class="tc-head"><div class="tc-icon"><svg class="kf-icon" aria-hidden="true"><use href="#kf-arrow"/></svg></div><div><div class="tc-title">每日運動紀錄</div><div class="tc-sub">記錄運動 · 卡路里 · 本週統計</div></div></div>
+        <div class="exp-cats kf-seg" id="sport-cats" role="group" aria-label="運動類型">
+          <button class="cat-btn on" onclick="selSport(this,'跑步')">跑步</button>
+          <button class="cat-btn" onclick="selSport(this,'健身')">健身</button>
+          <button class="cat-btn" onclick="selSport(this,'游泳')">游泳</button>
+          <button class="cat-btn" onclick="selSport(this,'瑜伽')">瑜伽</button>
+          <button class="cat-btn" onclick="selSport(this,'其他')">其他</button>
         </div>
         <div style="display:flex;gap:8px;margin-bottom:10px">
           <input type="number" id="sport-min" placeholder="時長（分鐘）" style="flex:1;width:auto" min="1" max="300" value="30">
@@ -531,7 +827,7 @@ footer{position:relative;z-index:1;padding:22px max(20px,env(safe-area-inset-rig
         <div style="margin-top:10px;text-align:right"><button class="btn btn-outline btn-sm" onclick="clearSport()">清空紀錄</button></div>
       </div>
       <div class="tool-card">
-        <div class="tc-head"><div class="tc-icon">✈️</div><div><div class="tc-title">旅遊規劃工具</div><div class="tc-sub">輸入參數 → 生成行程 + 預算分配</div></div></div>
+        <div class="tc-head"><div class="tc-icon"><svg class="kf-icon" aria-hidden="true"><use href="#kf-port"/></svg></div><div><div class="tc-title">旅遊規劃工具</div><div class="tc-sub">輸入參數 → 生成行程 + 預算分配</div></div></div>
         <input type="text" id="travel-dest" placeholder="目的地（如：日本東京）" style="margin-bottom:8px">
         <div style="display:flex;gap:8px;margin-bottom:8px">
           <input type="number" id="travel-days" placeholder="天數" style="flex:1;width:auto" min="1" max="30" value="5">
@@ -545,7 +841,7 @@ footer{position:relative;z-index:1;padding:22px max(20px,env(safe-area-inset-rig
         <div id="travel-out" class="out-box" style="min-height:100px"></div>
       </div>
       <div class="tool-card">
-        <div class="tc-head"><div class="tc-icon">💰</div><div><div class="tc-title">家庭財務規劃</div><div class="tc-sub">50/30/20 法則 · 保險缺口 · 里程碑</div></div></div>
+        <div class="tc-head"><div class="tc-icon"><svg class="kf-icon" aria-hidden="true"><use href="#kf-anchor"/></svg></div><div><div class="tc-title">家庭財務規劃</div><div class="tc-sub">50/30/20 法則 · 保險缺口 · 里程碑</div></div></div>
         <input type="number" id="fin-income" placeholder="月收入（元）" style="margin-bottom:8px" value="80000">
         <input type="number" id="fin-fixed" placeholder="月固定支出（租金/車貸...）" style="margin-bottom:8px" value="30000">
         <input type="number" id="fin-goal" placeholder="儲蓄目標（元）" style="margin-bottom:8px" value="1000000">
@@ -554,7 +850,7 @@ footer{position:relative;z-index:1;padding:22px max(20px,env(safe-area-inset-rig
         <div id="fin-out" class="out-box" style="min-height:80px"></div>
       </div>
       <div class="tool-card">
-        <div class="tc-head"><div class="tc-icon">👶</div><div><div class="tc-title">育兒規劃工具</div><div class="tc-sub">教育費試算 · 基金複利計畫</div></div></div>
+        <div class="tc-head"><div class="tc-icon"><svg class="kf-icon" aria-hidden="true"><use href="#kf-buoy"/></svg></div><div><div class="tc-title">育兒規劃工具</div><div class="tc-sub">教育費試算 · 基金複利計畫</div></div></div>
         <div style="display:flex;gap:8px;margin-bottom:8px">
           <input type="number" id="kid-age" placeholder="孩子年齡" style="flex:1;width:auto" min="0" max="17" value="3">
           <select id="kid-edu" style="flex:2;width:auto"><option value="local">國內升學</option><option value="abroad">海外留學</option><option value="both">國內+海外</option></select>
@@ -568,43 +864,53 @@ footer{position:relative;z-index:1;padding:22px max(20px,env(safe-area-inset-rig
   </div>
 </div>
 
-<!-- ⑦ 團隊 -->
+
+<!-- 07 船員名冊 -->
 <div id="page-team" class="page">
   <div class="page-inner">
-    <div class="sec-tag">先鋒號 Pathfinder</div>
-    <h2 class="sec-title">四位 AI 特助，各司其職</h2>
-    <p class="sec-sub">每個成員都有獨立的 Skill，植入《複利效應》DNA，讓每次協作都在積累複利。</p>
-    <div class="team-grid">
-      <div class="member-card" data-who="terry"><div class="member-avatar">🎨</div><div class="member-name">Terry</div><div class="member-role">首席創意長 · Chief Creative Officer</div><div class="member-dna">把模糊想法轉化為清晰的創意方向。三個創意方向框架，找到最強複利創意路線。</div><div class="member-tags"><span class="tag">創意簡報</span><span class="tag">品牌聲音</span><span class="tag">故事弧線</span><span class="tag">複利創意</span></div></div>
-      <div class="member-card" data-who="miles"><div class="member-avatar">⚡</div><div class="member-name">Miles</div><div class="member-role">首席創造長 · Chief Creation Officer</div><div class="member-dna">把創意轉化為可執行的計畫。里程碑地圖 + 最小可行行動，讓想法落地成真。</div><div class="member-tags"><span class="tag">執行計畫</span><span class="tag">里程碑</span><span class="tag">風險管理</span><span class="tag">MVA</span></div></div>
-      <div class="member-card" data-who="wayne"><div class="member-avatar">⚡</div><div class="member-name">Wayne</div><div class="member-role">首席創新長 · Chief Innovation Officer</div><div class="member-dna">掃描未來機會，把趨勢轉化為行動提案。三波機會雷達，找到最大複利窗口。</div><div class="member-tags"><span class="tag">創新雷達</span><span class="tag">趨勢掃描</span><span class="tag">MVP設計</span><span class="tag">破框提案</span></div></div>
-      <div class="member-card" data-who="wesley"><div class="member-avatar">🛠</div><div class="member-name">Wesley</div><div class="member-role">首席全能工 · Chief Everything Officer</div><div class="member-dna">六大模式全能支援。測試設計、緊急救援、快速產出、複利回顧——確保團隊永遠前進。</div><div class="member-tags"><span class="tag">測試設計</span><span class="tag">緊急救援</span><span class="tag">快速產出</span><span class="tag">複利回顧</span></div></div>
+    <div class="kf-scale"></div>
+    <div class="sec-tag">Pathfinder · Crew List</div>
+    <h2 class="sec-title">船員名冊</h2>
+    <p class="sec-sub">先鋒號 Pathfinder 四位 AI 特助，各司其職。每位船員都有獨立的 Skill，植入《複利效應》DNA，讓每次協作都在積累複利。</p>
+    <div class="crew" role="list">
+      <div class="crew-row" role="listitem" data-who="terry"><span class="kf-chop kf-chop--lg" style="--c:var(--terry)" aria-hidden="true">T</span><div><div class="crew-name">Terry</div><div class="crew-role">首席創意長 · Chief Creative Officer</div></div><div class="crew-body"><p class="crew-dna">把模糊想法轉化為清晰的創意方向。三個創意方向框架，找到最強複利創意路線。</p><div class="crew-tags"><span class="kf-tag">創意簡報</span><span class="kf-tag">品牌聲音</span><span class="kf-tag">故事弧線</span><span class="kf-tag">複利創意</span></div></div></div>
+      <div class="crew-row" role="listitem" data-who="miles"><span class="kf-chop kf-chop--lg" style="--c:var(--miles)" aria-hidden="true">M</span><div><div class="crew-name">Miles</div><div class="crew-role">首席創造長 · Chief Creation Officer</div></div><div class="crew-body"><p class="crew-dna">把創意轉化為可執行的計畫。里程碑地圖 + 最小可行行動，讓想法落地成真。</p><div class="crew-tags"><span class="kf-tag">執行計畫</span><span class="kf-tag">里程碑</span><span class="kf-tag">風險管理</span><span class="kf-tag">MVA</span></div></div></div>
+      <div class="crew-row" role="listitem" data-who="wayne"><span class="kf-chop kf-chop--lg" style="--c:var(--wayne)" aria-hidden="true">W</span><div><div class="crew-name">Wayne</div><div class="crew-role">首席創新長 · Chief Innovation Officer</div></div><div class="crew-body"><p class="crew-dna">掃描未來機會，把趨勢轉化為行動提案。三波機會雷達，找到最大複利窗口。</p><div class="crew-tags"><span class="kf-tag">創新雷達</span><span class="kf-tag">趨勢掃描</span><span class="kf-tag">MVP設計</span><span class="kf-tag">破框提案</span></div></div></div>
+      <div class="crew-row" role="listitem" data-who="wesley"><span class="kf-chop kf-chop--lg" style="--c:var(--wesley)" aria-hidden="true">W</span><div><div class="crew-name">Wesley</div><div class="crew-role">首席全能工 · Chief Everything Officer</div></div><div class="crew-body"><p class="crew-dna">六大模式全能支援。測試設計、緊急救援、快速產出、複利回顧——確保團隊永遠前進。</p><div class="crew-tags"><span class="kf-tag">測試設計</span><span class="kf-tag">緊急救援</span><span class="kf-tag">快速產出</span><span class="kf-tag">複利回顧</span></div></div></div>
     </div>
-    <div class="formula-banner">
-      <div class="formula-text">
+    <div class="formula">
+      <p class="kf-eyebrow">Compound Effect · 船規</p>
+      <div class="formula-text" style="margin-top:var(--s-2)">
         <span>小選擇</span><span class="op">×</span>
         <span>持續性</span><span class="op">×</span>
         <span>時間</span><span class="op">=</span>
         <span>財富自由</span>
       </div>
-      <p style="color:var(--muted);font-size:.88rem;margin-top:10px">— Darren Hardy《複利效應》先鋒號版</p>
-      <p class="team-motto">「不怕錯 · 不怕難 · 不怕煩」</p>
+      <p class="src">— Darren Hardy《複利效應》先鋒號版</p>
+      <p class="motto">「不怕錯 · 不怕難 · 不怕煩」</p>
     </div>
   </div>
 </div>
 
-<footer>
-  <p class="foot-line">
-    <a class="brand-seal" href="#blueprint" data-home title="回站台頂端" aria-label="回 Magic Lab 站台頂端"><svg aria-hidden="true"><use href="#seal"/></svg></a>
-    <b>Magic Lab 站台</b><span class="sep">·</span><span>先鋒號 Pathfinder</span><span class="sep">·</span><span>隨分頁更新</span><span class="sep">·</span><span>Kuroshio Fleet — by JW Labs</span>
-  </p>
-</footer>
+<footer class="kf-foot"><div class="kf-in">
+  <span><a class="foot-seal" href="#blueprint" data-home title="回站台頂端" aria-label="回 Magic Lab 站台頂端"><svg aria-hidden="true"><use href="#seal"/></svg></a><b>Magic Lab 站台</b></span><span>先鋒號 Pathfinder</span><span>隨分頁更新</span><span>Kuroshio Fleet — by JW Labs／黑潮船隊・姐夫實驗室出品</span>
+</div></footer>
+
 
 <script>
 // ── 洋流章：回站台頂端（不改 hash 規則，只切回①並捲到頂） ──
-document.querySelectorAll('[data-home]').forEach(a=>a.addEventListener('click',e=>{e.preventDefault();showTab('blueprint');window.scrollTo({top:0,behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth'})}));
-// ── 頁首右側進度：依①藍圖現有 Phase 資料計算 ──
-(function(){const items=[...document.querySelectorAll('#page-blueprint .phase-item')];const idx=items.findIndex(el=>el.classList.contains('active'));if(idx>=0)document.getElementById('brand-phase').innerHTML='<small>Phase</small>'+(idx+1)+'／'+items.length})();
+document.querySelectorAll('[data-home]').forEach(a=>a.addEventListener('click',e=>{e.preventDefault();showTab('blueprint');window.scrollTo({top:0,behavior:'auto'})}));
+// ── 頁首右側進度：依 01 航線總圖的港口資料計算 ──
+(function(){const items=[...document.querySelectorAll('#route li')];const idx=items.findIndex(el=>el.classList.contains('is-now'));if(idx>=0)document.getElementById('brand-phase').textContent=(idx+1)+'／'+items.length})();
+
+// ── 日航／夜航：沒有選過就跟隨系統；選過存 localStorage「kf-theme」 ──
+const _probe=document.createElement('i');_probe.style.display='none';document.body.appendChild(_probe);
+function C(v){_probe.style.color='var('+v+')';return getComputedStyle(_probe).color}
+function curTheme(){const t=document.documentElement.getAttribute('data-theme');if(t==='day'||t==='night')return t;return matchMedia('(prefers-color-scheme: light)').matches?'day':'night'}
+function syncTheme(){const t=curTheme();document.querySelectorAll('[data-theme-set]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.themeSet===t));redrawCanvases()}
+function redrawCanvases(){try{drawWChart();if(document.getElementById('wp-radar').classList.contains('on'))drawRadar();renderExp()}catch(e){}}
+document.querySelectorAll('[data-theme-set]').forEach(b=>b.addEventListener('click',()=>{const t=b.dataset.themeSet;document.documentElement.setAttribute('data-theme',t);try{localStorage.setItem('kf-theme',t)}catch(e){}syncTheme()}));
+matchMedia('(prefers-color-scheme: light)').addEventListener('change',()=>{if(!document.documentElement.hasAttribute('data-theme'))syncTheme()});
 
 // ── TAB 切換 ──
 function showTab(name){
@@ -638,10 +944,10 @@ function tsCalc(){
   const doubMonth=Math.ceil(Math.log(2)/Math.log(1.10));
   document.getElementById('ts-metrics').innerHTML=`<div class="metric-box"><div class="ml">期末資產</div><div class="mv" style="color:var(--hi)">${fmt(final)}</div></div><div class="metric-box"><div class="ml">複利收益</div><div class="mv" style="color:var(--hi)">${fmt(totalGain)}</div></div><div class="metric-box"><div class="ml">翻倍月數</div><div class="mv" style="color:var(--hi)">${doubMonth} 月</div></div><div class="metric-box"><div class="ml">資產倍數</div><div class="mv" style="color:var(--hi)">${(final/P).toFixed(2)}x</div></div>`;
   let cmp8=P;const mr8=Math.pow(1.08,1/12)-1;for(let i=0;i<Mo;i++)cmp8=(cmp8+M)*(1+mr8);
-  document.getElementById('ts-compare').innerHTML=`<div class="metric-box"><div class="ml">傳統年化 8%</div><div class="mv">${fmt(cmp8)}</div></div><div class="metric-box" style="border-color:rgba(228,237,245,.3)"><div class="ml" style="color:var(--hi)">月複利 10%</div><div class="mv" style="color:var(--hi)">${fmt(final)}</div></div>`;
+  document.getElementById('ts-compare').innerHTML=`<div class="metric-box"><div class="ml">傳統年化 8%</div><div class="mv">${fmt(cmp8)}</div></div><div class="metric-box"><div class="ml" style="color:var(--hi)">月複利 10%</div><div class="mv" style="color:var(--hi)">${fmt(final)}</div></div>`;
   const tbody=document.getElementById('ts-tbody');tbody.innerHTML='';
   const step=Math.max(1,Math.floor(Mo/8));
-  rows.forEach(r=>{if(r.mo%step===0||r.mo===Mo||r.mo===1){const tr=document.createElement('tr');tr.style.cssText='border-bottom:1px solid rgba(255,255,255,.04)';if(r.mo===Mo)tr.style.background='rgba(228,237,245,.07)';tr.innerHTML=`<td style="padding:5px 8px;color:var(--muted)">第${r.mo}月</td><td style="padding:5px 8px;text-align:right">${Math.round(r.start).toLocaleString('zh-TW')}</td><td style="padding:5px 8px;text-align:right;color:var(--hi)">+${Math.round(r.gain).toLocaleString('zh-TW')}</td><td style="padding:5px 8px;text-align:right">${Math.round(r.end).toLocaleString('zh-TW')}</td><td style="padding:5px 8px;text-align:right;color:var(--hi)">+${r.growPct.toFixed(1)}%</td>`;tbody.appendChild(tr)}});
+  rows.forEach(r=>{if(r.mo%step===0||r.mo===Mo||r.mo===1){const tr=document.createElement('tr');tr.style.cssText='border-bottom:1px solid var(--rule)';if(r.mo===Mo)tr.style.background='var(--surface-2)';tr.innerHTML=`<td style="padding:5px 8px;color:var(--muted)">第${r.mo}月</td><td style="padding:5px 8px;text-align:right">${Math.round(r.start).toLocaleString('zh-TW')}</td><td style="padding:5px 8px;text-align:right;color:var(--hi)">+${Math.round(r.gain).toLocaleString('zh-TW')}</td><td style="padding:5px 8px;text-align:right">${Math.round(r.end).toLocaleString('zh-TW')}</td><td style="padding:5px 8px;text-align:right;color:var(--hi)">+${r.growPct.toFixed(1)}%</td>`;tbody.appendChild(tr)}});
   const pPct=Math.round(totalIn/final*100),gPct=100-pPct;
   document.getElementById('ts-bar-p').style.width=pPct+'%';document.getElementById('ts-bar-g').style.width=gPct+'%';
   document.getElementById('ts-p-pct').textContent=pPct+'%';document.getElementById('ts-g-pct').textContent=gPct+'%';
@@ -657,7 +963,7 @@ function calcCompound(){
   function run(yrs){let a=P;const yr=M*12;for(let y=1;y<=yrs;y++){const g=(a+yr/2)*R;a=a+yr+g}return a}
   const final=run(Y),totalIn=P+M*12*Y,gain=final-totalIn,mult=final/P;
   document.getElementById('r-final').textContent=fmt(final);document.getElementById('r-invest').textContent=fmt(totalIn);document.getElementById('r-gain').textContent=fmt(gain);document.getElementById('r-mult').textContent=mult.toFixed(2)+'x';
-  document.getElementById('r-level').textContent=mult>=20?'🌟 複利大師':mult>=10?'🚀 成長加速':mult>=5?'📈 複利啟動':'🌱 習慣建立';
+  document.getElementById('r-level').textContent=mult>=20?'複利大師':mult>=10?'成長加速':mult>=5?'複利啟動':'習慣建立';
   document.getElementById('ms5').textContent=Y>=5?fmt(run(5)):'—';document.getElementById('ms10').textContent=Y>=10?fmt(run(10)):'—';document.getElementById('ms15').textContent=Y>=15?fmt(run(15)):'—';document.getElementById('msfin').textContent=fmt(final);
 }
 ['sl-p','sl-m','sl-r','sl-y'].forEach(id=>document.getElementById(id).addEventListener('input',calcCompound));calcCompound();
@@ -677,11 +983,11 @@ function drawWChart(){
   const pad=32;
   function tx(i){return pad+(cw-pad*2)*i/Mo}
   function ty(v){return ch-pad-(ch-pad*2)*(v-minV)/(maxV-minV+1)}
-  cx.strokeStyle='rgba(255,255,255,.06)';cx.lineWidth=1;
+  cx.strokeStyle=C('--rule');cx.lineWidth=1;
   for(let i=0;i<=4;i++){const y=pad+(ch-pad*2)*i/4;cx.beginPath();cx.moveTo(pad,y);cx.lineTo(cw-pad,y);cx.stroke()}
-  function drawLine(data,color){cx.beginPath();cx.strokeStyle=color;cx.lineWidth=color==='#5a6676'?3:1.5;data.forEach((v,i)=>{i===0?cx.moveTo(tx(i),ty(v)):cx.lineTo(tx(i),ty(v))});cx.stroke()}
-  cx.setLineDash([5,4]);drawLine(d8,'#97abbf');cx.setLineDash([]);cx.lineWidth=3;drawLine(d10,'#5a6676');
-  cx.fillStyle='rgba(255,255,255,.4)';cx.font='10px sans-serif';cx.fillText(fmt(d10[Mo]),tx(Mo)-60,ty(d10[Mo])-6);cx.fillText(fmt(d8[Mo]),tx(Mo)-60,ty(d8[Mo])+14);
+  function drawLine(data,color,w){cx.beginPath();cx.strokeStyle=color;cx.lineWidth=w;data.forEach((v,i)=>{i===0?cx.moveTo(tx(i),ty(v)):cx.lineTo(tx(i),ty(v))});cx.stroke()}
+  cx.setLineDash([5,4]);drawLine(d8,C('--ink-2'),1.5);cx.setLineDash([]);drawLine(d10,C('--sub-ink'),3);
+  cx.fillStyle=C('--ink-2');cx.font='600 11px "Red Hat Display",sans-serif';cx.fillText(fmt(d10[Mo]),tx(Mo)-60,ty(d10[Mo])-6);cx.fillText(fmt(d8[Mo]),tx(Mo)-60,ty(d8[Mo])+14);
   const fin10=d10[Mo],fin8=d8[Mo];
   document.getElementById('wc-metrics').innerHTML=`<div class="metric-box"><div class="ml" style="color:var(--hi)">月複利 10% 期末</div><div class="mv" style="color:var(--hi)">${fmt(fin10)}</div></div><div class="metric-box"><div class="ml" style="color:var(--hi)">年化 8% 期末</div><div class="mv" style="color:var(--hi)">${fmt(fin8)}</div></div><div class="metric-box"><div class="ml">差距</div><div class="mv">${fmt(fin10-fin8)}</div></div>`;
 }
@@ -704,12 +1010,12 @@ function calcFreedom(){
 
 // 題材雷達
 const radarData=[
-  {name:'AI人工智慧',score:9,desc:'ChatGPT掀起革命，AI滲透各產業，算力需求持續爆發，是當前最熱核心題材。',hot:'🔥🔥🔥'},
-  {name:'半導體',score:8,desc:'AI帶動晶片需求，台積電領軍，CoWoS封裝、HBM記憶體持續缺貨，長線看好。',hot:'🔥🔥🔥'},
-  {name:'電動車',score:6,desc:'特斯拉降價壓縮毛利，中國市場競爭激烈，短期震盪，長線電氣化趨勢不變。',hot:'🔥🔥'},
-  {name:'生技醫療',score:7,desc:'GLP-1減肥藥大爆發，AI輔助新藥研發縮短時程，高風險高報酬，需選股精準。',hot:'🔥🔥'},
-  {name:'綠能ESG',score:6,desc:'太陽能、風電政策推動，但補貼縮減壓力大，儲能題材是亮點，需分批佈局。',hot:'🔥🔥'},
-  {name:'消費零售',score:5,desc:'通膨趨緩後消費復甦，但高利率環境壓制，品牌龍頭勝出，選股邏輯要嚴謹。',hot:'🔥'}
+  {name:'AI人工智慧',score:9,desc:'ChatGPT掀起革命，AI滲透各產業，算力需求持續爆發，是當前最熱核心題材。',hot:3},
+  {name:'半導體',score:8,desc:'AI帶動晶片需求，台積電領軍，CoWoS封裝、HBM記憶體持續缺貨，長線看好。',hot:3},
+  {name:'電動車',score:6,desc:'特斯拉降價壓縮毛利，中國市場競爭激烈，短期震盪，長線電氣化趨勢不變。',hot:2},
+  {name:'生技醫療',score:7,desc:'GLP-1減肥藥大爆發，AI輔助新藥研發縮短時程，高風險高報酬，需選股精準。',hot:2},
+  {name:'綠能ESG',score:6,desc:'太陽能、風電政策推動，但補貼縮減壓力大，儲能題材是亮點，需分批佈局。',hot:2},
+  {name:'消費零售',score:5,desc:'通膨趨緩後消費復甦，但高利率環境壓制，品牌龍頭勝出，選股邏輯要嚴謹。',hot:1}
 ];
 function drawRadar(){
   const c=document.getElementById('radar-canvas'),cx=c.getContext('2d');
@@ -717,21 +1023,21 @@ function drawRadar(){
   cx.clearRect(0,0,cw,ch);
   const n=radarData.length;
   function pt(i,r){const a=Math.PI*2*i/n-Math.PI/2;return{x:cx0+r*Math.cos(a),y:cy0+r*Math.sin(a)}}
-  for(let ring=2;ring<=10;ring+=2){cx.beginPath();cx.strokeStyle='rgba(255,255,255,.08)';for(let i=0;i<n;i++){const p=pt(i,R*ring/10);i===0?cx.moveTo(p.x,p.y):cx.lineTo(p.x,p.y)}cx.closePath();cx.stroke()}
-  for(let i=0;i<n;i++){const p=pt(i,R);cx.beginPath();cx.strokeStyle='rgba(255,255,255,.1)';cx.moveTo(cx0,cy0);cx.lineTo(p.x,p.y);cx.stroke()}
-  cx.beginPath();cx.fillStyle='rgba(90,102,118,.4)';cx.strokeStyle='#5a6676';cx.lineWidth=2.5;
+  for(let ring=2;ring<=10;ring+=2){cx.beginPath();cx.strokeStyle=C('--rule');for(let i=0;i<n;i++){const p=pt(i,R*ring/10);i===0?cx.moveTo(p.x,p.y):cx.lineTo(p.x,p.y)}cx.closePath();cx.stroke()}
+  for(let i=0;i<n;i++){const p=pt(i,R);cx.beginPath();cx.strokeStyle=C('--rule');cx.moveTo(cx0,cy0);cx.lineTo(p.x,p.y);cx.stroke()}
+  cx.beginPath();const subC=C('--sub-ink');cx.fillStyle=subC;cx.strokeStyle=subC;cx.lineWidth=2;
   radarData.forEach((d,i)=>{const p=pt(i,R*d.score/10);i===0?cx.moveTo(p.x,p.y):cx.lineTo(p.x,p.y)});
-  cx.closePath();cx.fill();cx.stroke();
-  radarData.forEach((d,i)=>{const p=pt(i,R*d.score/10);cx.beginPath();cx.arc(p.x,p.y,4,0,Math.PI*2);cx.fillStyle='#e4edf5';cx.fill()});
-  cx.fillStyle='rgba(255,255,255,.75)';cx.font='11px sans-serif';cx.textAlign='center';
+  cx.closePath();cx.globalAlpha=.22;cx.fill();cx.globalAlpha=1;cx.stroke();
+  radarData.forEach((d,i)=>{const p=pt(i,R*d.score/10);cx.beginPath();cx.arc(p.x,p.y,4,0,Math.PI*2);cx.fillStyle=C('--ink');cx.fill()});
+  cx.fillStyle=C('--ink-2');cx.font='500 12px "Noto Sans TC",sans-serif';cx.textAlign='center';
   radarData.forEach((d,i)=>{const p=pt(i,R+20);cx.fillText(d.name,p.x,p.y+(p.y>cy0?10:-2))});
   renderRadarItems();
 }
 function renderRadarItems(){
   const el=document.getElementById('radar-items');
-  el.innerHTML=radarData.map((d,i)=>`<div style="padding:10px;border-bottom:1px solid rgba(255,255,255,.06);display:flex;justify-content:space-between;align-items:center;gap:10px">
-    <div><div style="font-size:.85rem;font-weight:600;color:var(--hi);margin-bottom:2px">${d.hot} ${d.name}</div><div style="font-size:.75rem;color:var(--muted);line-height:1.5">${d.desc}</div></div>
-    <div style="text-align:center;flex-shrink:0"><div style="font-size:1.2rem;font-weight:800;color:var(--hi)">${d.score}</div><div style="font-size:.65rem;color:var(--muted)">/10</div></div>
+  el.innerHTML=radarData.map((d,i)=>`<div style="padding:10px;border-bottom:1px solid var(--rule);display:flex;justify-content:space-between;align-items:center;gap:10px">
+    <div><div style="font-size:.85rem;font-weight:600;color:var(--hi);margin-bottom:2px">${d.name} <span class="kf-tag" style="margin-left:6px">熱度 ${d.hot}／3</span></div><div style="font-size:.75rem;color:var(--muted);line-height:1.5">${d.desc}</div></div>
+    <div style="text-align:center;flex-shrink:0"><div class="num" style="font-size:19px;color:var(--hi)">${d.score}</div><div style="font-size:.65rem;color:var(--muted)">/10</div></div>
   </div>`).join('');
 }
 
@@ -747,10 +1053,10 @@ function initDiscipline(){
   const el=document.getElementById('discipline-list');
   el.innerHTML=disciplines.map(group=>`
     <div class="card">
-      <div style="font-size:.82rem;font-weight:700;color:var(--hi);margin-bottom:14px;letter-spacing:.08em;text-transform:uppercase">${group.cat}</div>
-      ${group.items.map((item,i)=>{const key=group.cat+'_'+i;const done=saved[key];return`<div style="display:flex;justify-content:space-between;align-items:flex-start;gap:10px;padding:8px 0;border-bottom:1px solid rgba(255,255,255,.05)">
+      <div style="font:700 19px/1.35 var(--f-d);color:var(--hi);margin-bottom:10px">${group.cat}</div>
+      ${group.items.map((item,i)=>{const key=group.cat+'_'+i;const done=saved[key];return`<div style="display:flex;justify-content:space-between;align-items:flex-start;gap:10px;padding:8px 0;border-bottom:1px solid var(--rule)">
         <div style="font-size:.84rem;color:${done?'var(--hi)':'var(--text)'};line-height:1.55;flex:1">${item}</div>
-        <button onclick="toggleDiscipline('${key}',this)" style="padding:4px 10px;border-radius:14px;font-size:.7rem;cursor:pointer;border:1px solid ${done?'rgba(228,237,245,.4)':'var(--border)'};background:${done?'rgba(228,237,245,.15)':'transparent'};color:${done?'var(--hi)':'var(--muted)'};white-space:nowrap;transition:.2s">${done?'✓ 已內化':'標記'}</button>
+        <button onclick="toggleDiscipline('${key}',this)" style="padding:4px 10px;border-radius:2px;font-size:12px;font-family:inherit;cursor:pointer;border:1px solid ${done?'var(--rule-2)':'var(--border)'};background:${done?'var(--ink)':'transparent'};color:${done?'var(--bg)':'var(--muted)'};white-space:nowrap">${done?'✓ 已內化':'標記'}</button>
       </div>`}).join('')}
     </div>`).join('');
 }
@@ -760,17 +1066,17 @@ function toggleDiscipline(key,btn){
 }
 
 // ── 工作工具 ──
-function runExcel(){const t=document.getElementById('excel-in').value.trim();if(!t){document.getElementById('excel-out').textContent='請先貼上數據內容。';return}const lines=t.split('\n').filter(l=>l.trim());const nums=t.match(/[\d.]+/g)?.map(Number)||[];const sum=nums.reduce((a,b)=>a+b,0);const avg=nums.length?sum/nums.length:0;const max=nums.length?Math.max(...nums):0;const min=nums.length?Math.min(...nums):0;document.getElementById('excel-out').textContent=`📊 數據摘要\n共 ${lines.length} 行資料，${nums.length} 個數值\n\n總和：${Math.round(sum).toLocaleString('zh-TW')}\n平均：${avg.toFixed(2)}\n最大值：${max.toLocaleString('zh-TW')}\n最小值：${min.toLocaleString('zh-TW')}\n\n建議：數值分佈範圍為 ${min} ~ ${max}，可進一步篩選異常值或繪製趨勢圖。`}
+function runExcel(){const t=document.getElementById('excel-in').value.trim();if(!t){document.getElementById('excel-out').textContent='請先貼上數據內容。';return}const lines=t.split('\n').filter(l=>l.trim());const nums=t.match(/[\d.]+/g)?.map(Number)||[];const sum=nums.reduce((a,b)=>a+b,0);const avg=nums.length?sum/nums.length:0;const max=nums.length?Math.max(...nums):0;const min=nums.length?Math.min(...nums):0;document.getElementById('excel-out').textContent=`數據摘要\n共 ${lines.length} 行資料，${nums.length} 個數值\n\n總和：${Math.round(sum).toLocaleString('zh-TW')}\n平均：${avg.toFixed(2)}\n最大值：${max.toLocaleString('zh-TW')}\n最小值：${min.toLocaleString('zh-TW')}\n\n建議：數值分佈範圍為 ${min} ~ ${max}，可進一步篩選異常值或繪製趨勢圖。`}
 function runLetter(){const type=document.getElementById('letter-type').value;const t=document.getElementById('letter-in').value.trim();if(!t){document.getElementById('letter-out').textContent='請輸入信件要點。';return}const templates={formal:`敬啟者，\n\n${t}\n\n敬請惠覆，不勝感激。\n\n謹此\n敬上`,apology:`親愛的，\n\n首先對於${t}，深感抱歉。此次疏失完全是我方的責任，已立即採取補救措施，確保後續不再發生。\n\n再次致上誠摯的歉意。\n\n謹此`,thanks:`親愛的，\n\n非常感謝您${t}。您的支持與協助對我們意義重大，讓整個專案得以順利推進。\n\n再次表達由衷的謝意！\n\n謹此`,inquiry:`您好，\n\n冒昧打擾，想請教關於${t}的相關事宜。不知是否方便提供相關資訊或安排時間洽談？\n\n期待您的回覆，謝謝。\n\n謹此`,followup:`您好，\n\n關於${t}，想再次確認進度。如有任何需要配合之處，請不吝告知。\n\n感謝您的時間。\n\n謹此`};document.getElementById('letter-out').textContent=templates[type]}
 function swapLang(){const f=document.getElementById('trans-from');const t=document.getElementById('trans-to');const tmp=f.value;f.value=t.value;t.value=tmp;const tin=document.getElementById('trans-in');const tout=document.getElementById('trans-out');const tmpTxt=tin.value;tin.value=tout.textContent;tout.textContent=tmpTxt}
-async function runTrans(){const from=document.getElementById('trans-from').value;const to=document.getElementById('trans-to').value;const t=document.getElementById('trans-in').value.trim();const status=document.getElementById('trans-status');const out=document.getElementById('trans-out');if(!t){out.textContent='請輸入要翻譯的文字。';return}if(t.length>500){out.textContent='⚠️ 單次翻譯上限 500 字元（免費 API 限制）';return}status.textContent='翻譯中...';out.textContent='';try{const langPair=`${from}|${to}`;const url=`https://api.mymemory.translated.net/get?q=${encodeURIComponent(t)}&langpair=${langPair}`;const res=await fetch(url);const data=await res.json();if(data.responseStatus===200){out.textContent=data.responseData.translatedText;status.textContent='✓ 翻譯完成'}else{out.textContent=`翻譯失敗：${data.responseDetails||'未知錯誤'}`;status.textContent=''}}catch(e){out.textContent='⚠️ 網路錯誤，請確認連線後重試。';status.textContent=''}}
-function runMeeting(){const t=document.getElementById('meeting-in').value.trim();if(!t){document.getElementById('meeting-out').textContent='請貼上會議逐字稿。';return}document.getElementById('meeting-out').textContent=`📝 會議記錄整理\n\n【決議事項】\n（請從逐字稿中擷取明確決定的事項）\n\n【行動項目】\n（待辦任務及負責人）\n\n【待確認事項】\n（尚未有結論，需後續跟進）\n\n【下次會議】\n時間：待定 / 議題：待定\n\n原始內容字數：${t.length} 字\n建議：將逐字稿貼至 Claude 或 ChatGPT 並附上以上架構，可獲得精確摘要。`}
-function runTask(){const t=document.getElementById('task-in').value.trim();if(!t){document.getElementById('task-out').textContent='請輸入目標。';return}document.getElementById('task-out').textContent=`🎯 任務拆解：${t}\n\n【立即行動（本週）】\n1. 定義成功標準：什麼狀態算完成？\n2. 盤點現有資源：手上有什麼可用？\n3. 找出最大障礙：最難克服的是什麼？\n\n【短期行動（本月）】\n4. 建立最小原型：做出最簡版本驗證\n5. 獲取第一個反饋：找人測試或回饋\n6. 調整計畫：根據反饋修正方向\n\n【中期行動（3個月）】\n7. 系統化執行：建立可重複的流程\n8. 衡量進度：設定可量化的指標\n\n複利心法：每天進步 1%，365天後進步 37.8 倍。`}
-function runWeekly(){const t=document.getElementById('weekly-in').value.trim();if(!t){document.getElementById('weekly-out').textContent='請輸入本週事項。';return}const now=new Date();const weekStr=`${now.getFullYear()}/${now.getMonth()+1}/${now.getDate()}`;document.getElementById('weekly-out').textContent=`📋 週報 — ${weekStr}\n\n【本週亮點】\n${t}\n\n【遇到問題與解法】\n（請補充：問題 → 採取行動 → 結果）\n\n【學到的事】\n（本週最重要的一個學習）\n\n【下週計畫】\n優先級 P1：\n優先級 P2：\n優先級 P3：\n\n【需要支援】\n（需要主管或同事協助的事項）`}
+async function runTrans(){const from=document.getElementById('trans-from').value;const to=document.getElementById('trans-to').value;const t=document.getElementById('trans-in').value.trim();const status=document.getElementById('trans-status');const out=document.getElementById('trans-out');if(!t){out.textContent='請輸入要翻譯的文字。';return}if(t.length>500){out.textContent='單次翻譯上限 500 字元（免費 API 限制）';return}status.textContent='翻譯中...';out.textContent='';try{const langPair=`${from}|${to}`;const url=`https://api.mymemory.translated.net/get?q=${encodeURIComponent(t)}&langpair=${langPair}`;const res=await fetch(url);const data=await res.json();if(data.responseStatus===200){out.textContent=data.responseData.translatedText;status.textContent='✓ 翻譯完成'}else{out.textContent=`翻譯失敗：${data.responseDetails||'未知錯誤'}`;status.textContent=''}}catch(e){out.textContent='網路錯誤，請確認連線後重試。';status.textContent=''}}
+function runMeeting(){const t=document.getElementById('meeting-in').value.trim();if(!t){document.getElementById('meeting-out').textContent='請貼上會議逐字稿。';return}document.getElementById('meeting-out').textContent=`會議記錄整理\n\n【決議事項】\n（請從逐字稿中擷取明確決定的事項）\n\n【行動項目】\n（待辦任務及負責人）\n\n【待確認事項】\n（尚未有結論，需後續跟進）\n\n【下次會議】\n時間：待定 / 議題：待定\n\n原始內容字數：${t.length} 字\n建議：將逐字稿貼至 Claude 或 ChatGPT 並附上以上架構，可獲得精確摘要。`}
+function runTask(){const t=document.getElementById('task-in').value.trim();if(!t){document.getElementById('task-out').textContent='請輸入目標。';return}document.getElementById('task-out').textContent=`任務拆解：${t}\n\n【立即行動（本週）】\n1. 定義成功標準：什麼狀態算完成？\n2. 盤點現有資源：手上有什麼可用？\n3. 找出最大障礙：最難克服的是什麼？\n\n【短期行動（本月）】\n4. 建立最小原型：做出最簡版本驗證\n5. 獲取第一個反饋：找人測試或回饋\n6. 調整計畫：根據反饋修正方向\n\n【中期行動（3個月）】\n7. 系統化執行：建立可重複的流程\n8. 衡量進度：設定可量化的指標\n\n複利心法：每天進步 1%，365天後進步 37.8 倍。`}
+function runWeekly(){const t=document.getElementById('weekly-in').value.trim();if(!t){document.getElementById('weekly-out').textContent='請輸入本週事項。';return}const now=new Date();const weekStr=`${now.getFullYear()}/${now.getMonth()+1}/${now.getDate()}`;document.getElementById('weekly-out').textContent=`週報 — ${weekStr}\n\n【本週亮點】\n${t}\n\n【遇到問題與解法】\n（請補充：問題 → 採取行動 → 結果）\n\n【學到的事】\n（本週最重要的一個學習）\n\n【下週計畫】\n優先級 P1：\n優先級 P2：\n優先級 P3：\n\n【需要支援】\n（需要主管或同事協助的事項）`}
 
 // ── 生活工具 ──
 let expCat='餐飲';
-function selCat(btn,cat){expCat=cat;document.querySelectorAll('.cat-btn').forEach(b=>b.classList.remove('on'));btn.classList.add('on')}
+function selCat(btn,cat){expCat=cat;btn.parentElement.querySelectorAll('.cat-btn').forEach(b=>b.classList.remove('on'));btn.classList.add('on')}
 function addExp(){
   const amt=+document.getElementById('exp-amt').value;const note=document.getElementById('exp-note').value;
   if(!amt||amt<=0){alert('請輸入有效金額');return}
@@ -794,9 +1100,9 @@ function drawExpPie(cats){
   cx.clearRect(0,0,140,140);
   const entries=Object.entries(cats);if(!entries.length)return;
   const total=entries.reduce((a,[,v])=>a+v,0);
-  const colors=['#e4edf5','#5a6676','#97abbf','#2c4560','#7d8fa3'];
+  const colors=[C('--ink'),C('--d3'),C('--sub-ink'),C('--d2'),C('--ink-3')];
   let angle=-Math.PI/2;
-  entries.forEach(([cat,val],i)=>{const slice=val/total*Math.PI*2;cx.beginPath();cx.moveTo(70,70);cx.arc(70,70,55,angle,angle+slice);cx.closePath();cx.fillStyle=colors[i%colors.length];cx.fill();cx.strokeStyle='#0c2136';cx.lineWidth=1.5;cx.stroke();angle+=slice});
+  entries.forEach(([cat,val],i)=>{const slice=val/total*Math.PI*2;cx.beginPath();cx.moveTo(70,70);cx.arc(70,70,55,angle,angle+slice);cx.closePath();cx.fillStyle=colors[i%colors.length];cx.fill();cx.strokeStyle=C('--surface');cx.lineWidth=1.5;cx.stroke();angle+=slice});
 }
 function renderExpStats(cats,records){
   const el=document.getElementById('exp-stats');
@@ -805,14 +1111,14 @@ function renderExpStats(cats,records){
   const budget=+localStorage.getItem('ml_budget')||10000;
   const pct=Math.min(100,Math.round(total/budget*100));
   const color=pct>=90?'var(--warn)':pct>=70?'var(--hi)':'var(--muted)';
-  el.innerHTML=`<div style="display:flex;justify-content:space-between;margin-bottom:4px"><span style="color:var(--muted)">本月支出</span><span style="color:${color};font-weight:600">${total.toLocaleString('zh-TW')} 元</span></div><div style="height:4px;background:var(--border);border-radius:2px;overflow:hidden"><div style="height:100%;width:${pct}%;background:${color};border-radius:2px;transition:width .4s"></div></div><div style="font-size:.7rem;color:var(--muted);margin-top:3px">預算使用 ${pct}%</div>`;
+  el.innerHTML=`<div style="display:flex;justify-content:space-between;margin-bottom:4px"><span style="color:var(--muted)">本月支出</span><span style="color:${color};font-weight:600">${total.toLocaleString('zh-TW')} 元</span></div><div style="height:4px;background:var(--border);overflow:hidden"><div style="height:100%;width:${pct}%;background:${color}"></div></div><div style="font-size:.7rem;color:var(--muted);margin-top:3px">預算使用 ${pct}%</div>`;
 }
 function clearExp(){if(confirm('確定清零本月支出？')){localStorage.removeItem('ml_exp');renderExp()}}
 
 // 運動
 const calMap={跑步:8,健身:6,游泳:7,瑜伽:3,其他:5};
 let sportCat='跑步';
-function selSport(btn,cat){sportCat=cat;document.querySelectorAll('#sport-cats .cat-btn').forEach(b=>b.classList.remove('on'));btn.classList.add('on')}
+function selSport(btn,cat){sportCat=cat;btn.parentElement.querySelectorAll('.cat-btn').forEach(b=>b.classList.remove('on'));btn.classList.add('on')}
 function addSport(){
   const min=+document.getElementById('sport-min').value;const note=document.getElementById('sport-note').value;
   if(!min||min<=0){alert('請輸入有效時長');return}
@@ -840,21 +1146,21 @@ function renderSportStats(records){
   const totalKcal=weekRecs.reduce((a,r)=>a+r.kcal,0);
   const days=new Set(weekRecs.map(r=>r.date)).size;
   const color=days>=5?'var(--hi)':days>=3?'var(--text)':'var(--warn)';
-  el.innerHTML=`<div style="background:rgba(255,255,255,.03);border-radius:8px;padding:10px;border:1px solid var(--border)"><div style="font-size:.72rem;color:var(--muted);margin-bottom:6px;letter-spacing:.06em">本週統計</div><div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;text-align:center"><div><div style="font-size:1rem;font-weight:700;color:${color}">${days}</div><div style="font-size:.68rem;color:var(--muted)">天</div></div><div><div style="font-size:1rem;font-weight:700;color:var(--hi)">${totalMin}</div><div style="font-size:.68rem;color:var(--muted)">分鐘</div></div><div><div style="font-size:1rem;font-weight:700;color:var(--hi)">${totalKcal}</div><div style="font-size:.68rem;color:var(--muted)">kcal</div></div></div></div>`;
+  el.innerHTML=`<div style="border-top:1px solid var(--rule-2);padding:10px 0"><div style="font-size:.72rem;color:var(--muted);margin-bottom:6px;letter-spacing:.06em">本週統計</div><div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px"><div><div style="font-size:1rem;font-weight:700;color:${color}">${days}</div><div style="font-size:.68rem;color:var(--muted)">天</div></div><div><div style="font-size:1rem;font-weight:700;color:var(--hi)">${totalMin}</div><div style="font-size:.68rem;color:var(--muted)">分鐘</div></div><div><div style="font-size:1rem;font-weight:700;color:var(--hi)">${totalKcal}</div><div style="font-size:.68rem;color:var(--muted)">kcal</div></div></div></div>`;
 }
 function clearSport(){if(confirm('確定清空所有運動紀錄？')){localStorage.removeItem('ml_sport');renderSport()}}
 
 // 旅遊
-function runTravel(){const dest=document.getElementById('travel-dest').value.trim();const days=+document.getElementById('travel-days').value;const ppl=+document.getElementById('travel-ppl').value;const budget=+document.getElementById('travel-budget').value;const style=document.getElementById('travel-style').value;if(!dest){document.getElementById('travel-out').textContent='請輸入目的地。';return}const styleMap={culture:'文化探索',food:'美食之旅',nature:'自然風光',shopping:'購物血拼'};const bPerDay=Math.round(budget/days);const bFlight=Math.round(budget*0.3);const bHotel=Math.round(budget*0.3);const bFood=Math.round(budget*0.2);const bAct=Math.round(budget*0.2);document.getElementById('travel-out').textContent=`✈️ ${dest} ${days}天${ppl}人 ${styleMap[style]}行程\n\n預算分配（總 ${budget.toLocaleString('zh-TW')} 元）\n• 機票：${bFlight.toLocaleString('zh-TW')} 元（${Math.round(bFlight/ppl).toLocaleString('zh-TW')}/人）\n• 住宿：${bHotel.toLocaleString('zh-TW')} 元（${days}晚）\n• 餐飲：${bFood.toLocaleString('zh-TW')} 元\n• 活動門票：${bAct.toLocaleString('zh-TW')} 元\n每日可用：${bPerDay.toLocaleString('zh-TW')} 元\n\n行程建議：第一天適應時差，第二至${days-1}天深度探索，最後一天輕鬆購物。\n\n複利提示：旅遊是最佳投資，回憶的複利永不止息。`}
+function runTravel(){const dest=document.getElementById('travel-dest').value.trim();const days=+document.getElementById('travel-days').value;const ppl=+document.getElementById('travel-ppl').value;const budget=+document.getElementById('travel-budget').value;const style=document.getElementById('travel-style').value;if(!dest){document.getElementById('travel-out').textContent='請輸入目的地。';return}const styleMap={culture:'文化探索',food:'美食之旅',nature:'自然風光',shopping:'購物血拼'};const bPerDay=Math.round(budget/days);const bFlight=Math.round(budget*0.3);const bHotel=Math.round(budget*0.3);const bFood=Math.round(budget*0.2);const bAct=Math.round(budget*0.2);document.getElementById('travel-out').textContent=`${dest} ${days}天${ppl}人 ${styleMap[style]}行程\n\n預算分配（總 ${budget.toLocaleString('zh-TW')} 元）\n• 機票：${bFlight.toLocaleString('zh-TW')} 元（${Math.round(bFlight/ppl).toLocaleString('zh-TW')}/人）\n• 住宿：${bHotel.toLocaleString('zh-TW')} 元（${days}晚）\n• 餐飲：${bFood.toLocaleString('zh-TW')} 元\n• 活動門票：${bAct.toLocaleString('zh-TW')} 元\n每日可用：${bPerDay.toLocaleString('zh-TW')} 元\n\n行程建議：第一天適應時差，第二至${days-1}天深度探索，最後一天輕鬆購物。\n\n複利提示：旅遊是最佳投資，回憶的複利永不止息。`}
 
 // 家庭財務
-function runFinance(){const income=+document.getElementById('fin-income').value;const fixed=+document.getElementById('fin-fixed').value;const goal=+document.getElementById('fin-goal').value;const risk=document.getElementById('fin-risk').value;const free=income-fixed;const s50=Math.round(income*0.5);const s30=Math.round(income*0.3);const s20=Math.round(income*0.2);const rateMap={low:0.04,mid:0.07,high:0.10};const rate=rateMap[risk];const months=Math.ceil(Math.log(goal/(free||1)+1)/Math.log(1+rate/12));document.getElementById('fin-out').textContent=`💰 家庭財務規劃報告\n\n50/30/20 建議分配\n• 必要支出：${s50.toLocaleString('zh-TW')} 元\n• 想要支出：${s30.toLocaleString('zh-TW')} 元\n• 儲蓄投資：${s20.toLocaleString('zh-TW')} 元\n\n目前可投資金額：${free.toLocaleString('zh-TW')} 元/月\n達標 ${goal.toLocaleString('zh-TW')} 元預計：${months} 個月\n\n保險缺口建議：\n• 壽險保額 = 年收入 × 10 = ${(income*120).toLocaleString('zh-TW')} 元\n• 醫療險：建議雜費實支實付型\n• 意外險：$300萬以上\n\n下一步：每月自動轉帳投資，複利效應自動運作。`}
+function runFinance(){const income=+document.getElementById('fin-income').value;const fixed=+document.getElementById('fin-fixed').value;const goal=+document.getElementById('fin-goal').value;const risk=document.getElementById('fin-risk').value;const free=income-fixed;const s50=Math.round(income*0.5);const s30=Math.round(income*0.3);const s20=Math.round(income*0.2);const rateMap={low:0.04,mid:0.07,high:0.10};const rate=rateMap[risk];const months=Math.ceil(Math.log(goal/(free||1)+1)/Math.log(1+rate/12));document.getElementById('fin-out').textContent=`家庭財務規劃報告\n\n50/30/20 建議分配\n• 必要支出：${s50.toLocaleString('zh-TW')} 元\n• 想要支出：${s30.toLocaleString('zh-TW')} 元\n• 儲蓄投資：${s20.toLocaleString('zh-TW')} 元\n\n目前可投資金額：${free.toLocaleString('zh-TW')} 元/月\n達標 ${goal.toLocaleString('zh-TW')} 元預計：${months} 個月\n\n保險缺口建議：\n• 壽險保額 = 年收入 × 10 = ${(income*120).toLocaleString('zh-TW')} 元\n• 醫療險：建議雜費實支實付型\n• 意外險：$300萬以上\n\n下一步：每月自動轉帳投資，複利效應自動運作。`}
 
 // 育兒
-function runKid(){const age=+document.getElementById('kid-age').value;const edu=document.getElementById('kid-edu').value;const budget=+document.getElementById('kid-budget').value;const goal=document.getElementById('kid-goal').value;const yearsLeft=22-age;const eduMap={local:'國內',abroad:'海外',both:'國內+海外'};const goalMap={university:'大學',master:'碩士',phd:'博士'};const costMap={local:{university:120,master:180,phd:250},abroad:{university:600,master:800,phd:1000},both:{university:360,master:500,phd:700}};const cost=(costMap[edu][goal]||200)*10000;const r=Math.pow(1.07,yearsLeft);const future=budget*12*((r-1)/0.07);document.getElementById('kid-out').textContent=`👶 育兒規劃報告\n\n目標：${eduMap[edu]}${goalMap[goal]}\n預估教育總費：${cost.toLocaleString('zh-TW')} 元\n距離入學：${yearsLeft} 年\n\n每月投入 ${budget.toLocaleString('zh-TW')} 元（年化 7%）\n${yearsLeft} 年後累積：${Math.round(future).toLocaleString('zh-TW')} 元\n\n${future>=cost?'✅ 目前投入計畫可達標！':'⚠️ 缺口：'+(cost-Math.round(future)).toLocaleString('zh-TW')+' 元，建議增加每月投入'}\n\n複利提示：孩子的教育是報酬率最高的投資，越早開始複利越大。`}
+function runKid(){const age=+document.getElementById('kid-age').value;const edu=document.getElementById('kid-edu').value;const budget=+document.getElementById('kid-budget').value;const goal=document.getElementById('kid-goal').value;const yearsLeft=22-age;const eduMap={local:'國內',abroad:'海外',both:'國內+海外'};const goalMap={university:'大學',master:'碩士',phd:'博士'};const costMap={local:{university:120,master:180,phd:250},abroad:{university:600,master:800,phd:1000},both:{university:360,master:500,phd:700}};const cost=(costMap[edu][goal]||200)*10000;const r=Math.pow(1.07,yearsLeft);const future=budget*12*((r-1)/0.07);document.getElementById('kid-out').textContent=`育兒規劃報告\n\n目標：${eduMap[edu]}${goalMap[goal]}\n預估教育總費：${cost.toLocaleString('zh-TW')} 元\n距離入學：${yearsLeft} 年\n\n每月投入 ${budget.toLocaleString('zh-TW')} 元（年化 7%）\n${yearsLeft} 年後累積：${Math.round(future).toLocaleString('zh-TW')} 元\n\n${future>=cost?'目前投入計畫可達標。':'缺口：'+(cost-Math.round(future)).toLocaleString('zh-TW')+' 元，建議增加每月投入'}\n\n複利提示：孩子的教育是報酬率最高的投資，越早開始複利越大。`}
 
 // 初始化
-renderExp();renderSport();
+renderExp();renderSport();syncTheme();
 (function(){const h=window.location.hash.slice(1);if(h&&document.getElementById('page-'+h)){showTab(h);}else{showTab('blueprint');}})();
 </script>
 </body>

@@ -1,256 +1,457 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
 <meta charset="utf-8">
-<title>V10 發行藍圖</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>V10 發行藍圖 — Magic Lab 站台｜Kuroshio Fleet</title>
+<script>
+/* 主題：?theme=day|night 優先（截圖用），其次 localStorage「kf-theme」（與站台共用），最後跟隨系統 */
+(function(){try{var q=new URLSearchParams(location.search).get('theme');var t=q||localStorage.getItem('kf-theme');if(t==='day'||t==='night')document.documentElement.setAttribute('data-theme',t)}catch(e){}})();
+</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Serif+TC:wght@500;700;900&family=Noto+Sans+TC:wght@400;500;700&family=IBM+Plex+Mono:wght@400;500;600&family=Red+Hat+Display:wght@600;800&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Serif+TC:wght@700;900&family=Noto+Sans+TC:wght@400;500;700&family=Red+Hat+Display:wght@600;800&display=swap">
 <style>
+/* ===== 共用件：Kuroshio Fleet 視覺語言 v2（KF-V2 kit 2026-12-06，來源 Justice/brand_rev/kuroshio_v2_kit/kuroshio.css，整段原文貼入；改共用件時三頁同步） ===== */
+/* =====================================================================
+   Kuroshio Fleet 視覺語言 v2（KF-V2）共用樣式　2026-12-06　Zoey
+   依據：品牌規範 v1.1＋05_kuroshio_v2_proposal.md（JW 12-06 拍板 6 題全照建議）
+   三頁（戰情室／站台／Land）各自「整段複製」進頁內 <style>，因為 artifact 不能連外部 CSS。
+   改這份檔案時，三頁要同步；檔頭版本號一起改。
+
+   目錄
+   1. 主題切換（夜航預設／日航）
+   2. Token：測深色票、功能色、字型、字級 8 階、間距、圓角、線
+   3. 舊變數對照（戰情室／站台用，見註解，預設不啟用）
+   4. 基礎排版（只作用在 .kf 容器內，不會影響未改版的區塊）
+   5. 頁首色帶＋等深線＋洋流
+   6. 航海日誌頭
+   7. 紋理：經緯格、刻度尺、海圖雙線框
+   8. 內容面、日誌條目、測深讀數列
+   9. 按鈕、分段切換、符號、池章、公告
+   10. 航線（港口進度）
+   11. 頁尾
+   12. 動態守則（prefers-reduced-motion）
+   ===================================================================== */
+
+/* ---------- 1. 主題切換 ----------
+   規則：沒有 data-theme → 跟隨系統（系統未表態時為夜航）；
+         data-theme="night" 強制夜航，data-theme="day" 強制日航。
+   戰情室沿用舊值 data-theme="light-ocean" 代表日航，已列為別名，切換 JS 不用改。 */
+:root{color-scheme:dark}
+@media (prefers-color-scheme:light){:root:not([data-theme]){color-scheme:light}}
+:root[data-theme="night"]{color-scheme:dark}
+:root[data-theme="day"],:root[data-theme="light-ocean"]{color-scheme:light}
+
+/* ---------- 2. Token ---------- */
+:root{
+  /* 測深階梯：數字越大越深（兩主題共用的原色） */
+  --d0:#f6f4ee;   /* 海圖紙：日航頁底 */
+  --d1:#cfe6f5;   /* 浪花／淺灘（規範 foam） */
+  --d2:#8fb3cf;   /* 大陸棚：等深線、次要線 */
+  --d3:#2f6690;   /* 陸坡：日航連結色 */
+  --d4:#0b2a4a;   /* 黑潮藍：頁首色帶（兩主題相同） */
+  --d5:#071626;   /* 夜海：夜航頁底 */
+  --d6:#040d18;   /* 海溝：夜航頁尾 */
+
+  /* 語意色（light-dark：前＝日航、後＝夜航）；括號內為對比（日／夜） */
+  --bg:      light-dark(var(--d0), var(--d5));
+  --surface: light-dark(#ffffff, #0c2136);              /* 內容面 */
+  --surface-2:light-dark(#eef2f5, #0a1c2e);             /* 次要面、表頭 */
+  --ink:     light-dark(#0e1b2a, #e4edf5);              /* 內文 (15.8 / 15.4) */
+  --ink-2:   light-dark(#4f6073, #97abbf);              /* 次要文字 (5.9 / 7.7) */
+  --ink-3:   light-dark(#6a7988, #6c8297);              /* 刻度、圖註，不給內文 (4.1 / 4.6) */
+  --rule:    light-dark(#d6dde4, #1b3651);              /* 1px 分隔線 */
+  --rule-2:  light-dark(#0e1b2a, #8fb3cf);              /* 圖廓、刻度主線 */
+  --grid:    light-dark(rgba(11,42,74,.06), rgba(207,230,245,.045));
+  --link:    light-dark(var(--d3), var(--d1));
+
+  --current: light-dark(#0b7c70, #52d3c1);              /* 流心：只給洋流線與「運行中」(4.6 / 9.9) */
+  --buoy:    light-dark(#8f5b00, #e0a43a);              /* 浮標琥珀：一般注意 (5.2 / 8.3) */
+  --seal:    #d93a1f;                                   /* 印章紅：洋流章＋全頁唯一最重要警示 */
+  --up:      light-dark(#c0392b, #f87171);              /* 台股紅漲 (4.9 / 6.6) */
+  --down:    light-dark(#3b6d11, #4ade80);              /* 台股綠跌 (5.7 / 10.5) */
+
+  /* 子品牌色：各頁自己覆寫這兩個值
+     彼夫戰情室 --sub:#c2306b --sub-hi:#e0577f｜站台 --sub:#5a6676 --sub-hi:#9aa6b4｜Land --sub:#17936b --sub-hi:#3fc29a */
+  --sub:#5a6676;
+  --sub-hi:#9aa6b4;
+  --sub-ink: light-dark(var(--sub), var(--sub-hi));     /* 子品牌色做「字」時用這個；做底時用 --sub 配白字 */
+
+  /* 字型：只用規範三套 */
+  --f-d:"Noto Serif TC","Songti TC","PMingLiU",serif;                       /* 標題 */
+  --f-b:"Noto Sans TC","PingFang TC","Microsoft JhengHei",system-ui,sans-serif; /* 內文 */
+  --f-n:"Red Hat Display","Segoe UI",system-ui,sans-serif;                    /* 數字、英文眉標 */
+
+  /* 字級 8 階（不要再出現階梯外的字級） */
+  --fs-1:12px;                        /* 眉標、刻度、圖註 */
+  --fs-2:13px;                        /* 日誌數字、標籤 */
+  --fs-3:15px;                        /* 資料密集區內文（戰情室） */
+  --fs-4:16px;                        /* 一般內文 */
+  --fs-5:19px;                        /* h3、條目名 */
+  --fs-6:clamp(22px,2.6vw,28px);      /* h2 區塊標 */
+  --fs-7:clamp(28px,4.4vw,44px);      /* h1 頁名 */
+  --fs-8:clamp(40px,6vw,64px);        /* 展示數字（hero 主角數字） */
+
+  /* 間距 7 階 */
+  --s-1:4px; --s-2:8px; --s-3:12px; --s-4:16px; --s-5:24px; --s-6:32px; --s-7:48px;
+
+  /* 圓角：資料面只用 0／2／4；印章類維持 11px（規範） */
+  --r-0:0; --r-1:2px; --r-2:4px; --r-chop:3px; --r-seal:11px;
+
+  /* 線 */
+  --hair:1px; --line-strong:1.5px;
+
+  --maxw:1240px;
+}
+
+/* ---------- 3. 舊變數對照（貼在各頁自己的 :root 之後，取代舊值；不要兩套並存） ----------
+   戰情室 index.html（V9.2 極光／泡泡糖變數）：
+     --ocean-bg: var(--bg);           --panel-bg: var(--surface);      --panel-border: var(--rule);
+     --text-main: var(--ink);         --text-muted: var(--ink-2);      --title-bg: var(--surface-2);
+     --neon-cyan: var(--link);        --neon-gold: var(--buoy);        --neon-green: var(--down);
+     --neon-red: var(--up);           --badge-bg: var(--surface-2);    --sim-bg: var(--surface-2);
+     --input-bg: var(--surface);      --watch-bg: transparent;         --watch-border: var(--rule);
+     --card-shadow: transparent;      --log-bg: var(--surface);        --note-bg: var(--surface);
+     --ind-badge-bg: var(--surface-2);--create-glow: transparent;      --kuroshio: var(--d4);
+     --plum → 改用 --sub（並設 --sub:#c2306b; --sub-hi:#e0577f）
+   grace.html：
+     --bg0/--bg1/--bg2: var(--bg);    --panel/--panel2: var(--surface);--glass-hi: transparent;
+     --border: var(--rule);           --border-hi: var(--rule-2);      --cyan/--sky: var(--link);
+     --violet: var(--ink-2);          --gold/--flat: var(--buoy);      --red: var(--up);
+     --green/--warm: var(--down);     --muted/--cool: var(--ink-2);    --text: var(--ink);
+   站台 test.engine index.html：
+     --bg: 同名沿用；--card: var(--surface); --panel2: var(--surface-2); --border: var(--rule);
+     --hi: var(--ink); --text: var(--ink); --muted: var(--ink-2); --warn: var(--buoy); --sub: 同名沿用
+   ------------------------------------------------------------------------------------------ */
+
+/* ---------- 4. 基礎排版（加在 <body class="kf"> 或要改版的區塊上） ---------- */
+.kf{background:var(--bg);color:var(--ink);font:400 var(--fs-4)/1.7 var(--f-b);
+  -webkit-font-smoothing:antialiased;font-kerning:normal}
+.kf a{color:var(--link);text-underline-offset:3px;text-decoration-thickness:1px}
+.kf :focus-visible{outline:2px solid var(--rule-2);outline-offset:3px}
+.kf-in{max-width:var(--maxw);margin:0 auto;padding-inline:max(20px,env(safe-area-inset-left,0px))}
+.kf-h1{font:900 var(--fs-7)/1.15 var(--f-d);letter-spacing:.02em;margin:0;text-wrap:balance;word-break:keep-all;overflow-wrap:anywhere} /* keep-all：中文只在空白或標點處換行，避免「語／言」被拆；太長仍會強制換行 */
+.kf-h2{font:900 var(--fs-6)/1.25 var(--f-d);letter-spacing:.02em;margin:0;text-wrap:balance;word-break:keep-all;overflow-wrap:anywhere}
+.kf-h3{font:700 var(--fs-5)/1.35 var(--f-d);margin:0}
+.kf-eyebrow{font:600 var(--fs-1)/1.3 var(--f-n);letter-spacing:.16em;text-transform:uppercase;color:var(--ink-2)}
+.kf-eyebrow-zh{font:500 var(--fs-1)/1.3 var(--f-b);letter-spacing:.24em;color:var(--ink-2)}
+.kf-log{font:600 var(--fs-2)/1.45 var(--f-n);font-variant-numeric:tabular-nums;letter-spacing:.02em;color:var(--ink-2)}
+.kf-num{font-family:var(--f-n);font-weight:800;font-variant-numeric:tabular-nums}
+.kf-num--hero{font:800 var(--fs-8)/1 var(--f-n);font-variant-numeric:tabular-nums;color:var(--sub-ink)}
+.kf-up{color:var(--up)} .kf-down{color:var(--down)}
+.kf-muted{color:var(--ink-2)}
+.kf-prose{max-width:70ch}
+
+/* ---------- 5. 頁首色帶（兩主題同為黑潮藍）＋等深線＋洋流 ----------
+   結構：
+   <header class="kf-band"><svg class="kf-current">…current.svg 內容…</svg>
+     <div class="kf-band-in"><a class="kf-brand" href="作品集"><svg class="kf-seal"><use href="#seal"/></svg>
+       <span class="kf-mark">彼</span><span class="kf-band-name">彼夫有責戰情室</span></a>
+       <div class="kf-band-r">…主角數字或按鈕…</div></div></header> */
+.kf-band{position:relative;overflow:hidden;background-color:var(--d4);color:#fff;
+  background-image:url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 480 160%22 preserveAspectRatio=%22xMaxYMid slice%22%3E %3Cdefs%3E %3Cpath id=%22h%22 vector-effect=%22non-scaling-stroke%22 d=%22M-60 -18C-40 -44 6 -50 42 -38C78 -26 96 -2 84 20C72 42 30 52 -8 46C-46 40 -80 8 -60 -18Z%22/%3E %3Cpath id=%22s%22 vector-effect=%22non-scaling-stroke%22 d=%22M-30 -10C-18 -26 14 -28 30 -14C44 -2 36 18 12 22C-12 26 -42 6 -30 -10Z%22/%3E %3C/defs%3E %3Cg fill=%22none%22 stroke=%22%23cfe6f5%22 stroke-opacity=%22.12%22 stroke-width=%221%22 vector-effect=%22non-scaling-stroke%22%3E %3Cg transform=%22translate(380 74)%22%3E %3Cuse href=%22%23h%22 transform=%22scale(1.9 1.7)%22/%3E %3Cuse href=%22%23h%22 transform=%22scale(1.5 1.36) rotate(-4)%22/%3E %3Cuse href=%22%23h%22 transform=%22scale(1.12 1.02) rotate(-8)%22/%3E %3Cuse href=%22%23h%22 transform=%22scale(.74 .68) rotate(-13)%22/%3E %3Cuse href=%22%23h%22 transform=%22scale(.38 .36) rotate(-18)%22/%3E %3C/g%3E %3Cg transform=%22translate(96 118)%22%3E %3Cuse href=%22%23s%22 transform=%22scale(2.2 1.8)%22/%3E %3Cuse href=%22%23s%22 transform=%22scale(1.45 1.2) rotate(6)%22/%3E %3Cuse href=%22%23s%22 transform=%22scale(.7 .6) rotate(12)%22/%3E %3C/g%3E %3C/g%3E %3C/svg%3E");background-repeat:no-repeat;background-position:right center;background-size:auto 100%}
+.kf-band .kf-current{position:absolute;inset:auto 0 0 0;width:100%;height:70%;pointer-events:none}
+.kf-band-in{position:relative;max-width:var(--maxw);margin:0 auto;display:flex;align-items:center;justify-content:space-between;gap:var(--s-3);
+  padding:14px max(20px,env(safe-area-inset-right,0px)) 14px max(20px,env(safe-area-inset-left,0px))}
+.kf-brand,.kf .kf-brand{display:flex;align-items:center;gap:10px;min-width:0;color:#fff;text-decoration:none}
+.kf-seal{width:44px;height:44px;flex:none;display:block}
+.kf-mark{flex:none;width:44px;height:44px;border-radius:var(--r-seal);background:var(--sub);color:#fff;display:inline-flex;align-items:center;justify-content:center;font:900 22px/1 var(--f-d)}
+.kf-band-name{font:900 20px/1.2 var(--f-d);letter-spacing:.04em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
+.kf-band-sub{display:block;font:500 var(--fs-1)/1 var(--f-b);color:var(--d1);letter-spacing:.04em;margin-top:5px}
+.kf-band-r{flex:none;display:flex;align-items:center;gap:var(--s-2)}
+.kf-band-fig{text-align:right}
+.kf-band-fig b{display:block;font:800 30px/1 var(--f-n);font-variant-numeric:tabular-nums}
+.kf-band-fig span{font:500 var(--fs-1)/1 var(--f-b);color:var(--d1)}
+.kf-band-note{position:absolute;right:max(20px,env(safe-area-inset-right,0px));bottom:6px;display:flex;align-items:center;gap:4px;
+  font:600 11px/1 var(--f-n);letter-spacing:.08em;color:rgba(207,230,245,.7);pointer-events:none}
+.kf-band-note .kf-icon{width:14px;height:14px;transform:rotate(-20deg)}
+.kf-band .kf-btn{color:#fff;border-color:rgba(255,255,255,.45)}
+.kf-band .kf-btn:hover{background:rgba(255,255,255,.1);border-color:#fff}
+.kf-band :focus-visible{outline-color:#fff}
+@media (max-width:600px){
+  .kf-seal,.kf-mark{width:30px;height:30px}
+  .kf-mark{font-size:16px;border-radius:7px}
+  .kf-band-name{font-size:16px;letter-spacing:0}
+  .kf-band-sub,.kf-band-note{display:none}
+  .kf-band-fig b{font-size:22px}
+  .kf-btn .kf-btn-label{display:none}
+}
+
+/* ---------- 6. 航海日誌頭（頁首色帶正下方；取代置中大標＋徽章＋公告） ----------
+   <section class="kf-loghead"><div class="kf-in">
+     <p class="kf-eyebrow">Team Stock · 航次 V9.7</p><h1 class="kf-h1">彼夫有責戰情室</h1>
+     <p class="kf-logline"><span>2026-12-06</span><span>06:00 更新</span><span class="kf-live">資料新鮮</span></p>
+   </div></section> */
+.kf-loghead{padding:var(--s-6) 0 var(--s-5);border-bottom:1px solid var(--rule)}
+.kf-loghead .kf-h1{margin:var(--s-2) 0 var(--s-3)}
+.kf-logline{display:flex;flex-wrap:wrap;gap:var(--s-1) 0;margin:0;font:600 var(--fs-2)/1.45 var(--f-n);font-variant-numeric:tabular-nums;color:var(--ink-2)}
+.kf-logline>*+*::before{content:"·";margin:0 .7em;color:var(--ink-3)}
+.kf-live{color:var(--current);white-space:nowrap}
+.kf-live::after{content:"";display:inline-block;width:6px;height:6px;margin-left:6px;vertical-align:2px;border-radius:50%;background:currentColor}
+
+/* ---------- 7. 紋理 ---------- */
+/* 經緯格：淡方格，鋪在 body 或大區塊 */
+.kf-grid{background-image:linear-gradient(var(--grid) 1px,transparent 1px),linear-gradient(90deg,var(--grid) 1px,transparent 1px);
+  background-size:96px 96px;background-position:-1px -1px}
+/* 刻度尺：區塊標題上方；長刻度每 48px、短刻度每 8px */
+.kf-scale{height:8px;border-bottom:1px solid var(--rule-2);background:
+  repeating-linear-gradient(90deg,var(--rule-2) 0 1px,transparent 1px 48px) left bottom/100% 8px no-repeat,
+  repeating-linear-gradient(90deg,var(--ink-3) 0 1px,transparent 1px 8px) left bottom/100% 4px no-repeat}
+/* 區塊標：刻度尺＋眉標＋h2 一組 */
+.kf-sec-h{margin:var(--s-7) 0 var(--s-5)}
+.kf-sec-h .kf-scale{margin-bottom:var(--s-3)}
+.kf-sec-h .kf-h2{margin-top:var(--s-1)}
+/* 海圖雙線框：一頁只給最重要的一框 */
+.kf-neat{border:1px solid var(--rule-2);outline:1px solid var(--rule);outline-offset:3px;border-radius:0}
+/* 圖框四角座標註記（可選）：<div class="kf-neat kf-coords" data-tl="N25°" data-br="E122°"> */
+.kf-coords{position:relative}
+.kf-coords::before,.kf-coords::after{position:absolute;font:600 10px/1 var(--f-n);letter-spacing:.06em;color:var(--ink-3);background:var(--bg);padding:0 4px}
+.kf-coords::before{content:attr(data-tl);top:-9px;left:12px}
+.kf-coords::after{content:attr(data-br);bottom:-9px;right:12px}
+
+/* ---------- 8. 內容面、日誌條目、測深讀數 ---------- */
+/* 內容面：取代毛玻璃卡；沒有陰影 */
+.kf-panel{background:var(--surface);border:1px solid var(--rule);border-radius:var(--r-1);padding:var(--s-4) var(--s-5)}
+.kf-panel--sig{border-top:3px solid var(--sub)}         /* 買入／主角訊號卡：頂線子品牌色 */
+/* 日誌條目：取代卡片牆，用上緣墨線分組 */
+.kf-entry{border-top:1px solid var(--rule-2);padding:var(--s-3) 0 var(--s-4)}
+.kf-entry-h{display:flex;align-items:baseline;gap:var(--s-3);flex-wrap:wrap}
+.kf-entry-h time,.kf-entry-h .kf-log{margin-left:auto}
+.kf-entry p{margin:var(--s-1) 0 0;color:var(--ink-2)}
+/* 資料列：左標右值，值用等寬數字 */
+.kf-row{display:flex;justify-content:space-between;gap:var(--s-3);padding:5px 0;border-bottom:1px solid var(--rule);font-size:var(--fs-3)}
+.kf-row:last-child{border-bottom:0}
+.kf-row span{color:var(--ink-2)}
+.kf-row b{font:700 var(--fs-3)/1.4 var(--f-n);font-variant-numeric:tabular-nums}
+/* 測深讀數列：取代 KPI 浮卡；四格並排，格間直線分隔 */
+.kf-readings{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));border-bottom:1px solid var(--rule)}
+.kf-reading{padding:var(--s-3) var(--s-4) var(--s-4);border-left:1px solid var(--rule)}
+.kf-reading:first-child{border-left:0;padding-left:0}
+.kf-reading .kf-eyebrow-zh{display:flex;align-items:center;gap:6px}
+.kf-reading b{display:block;font:800 clamp(28px,3.4vw,40px)/1.05 var(--f-n);font-variant-numeric:tabular-nums;margin-top:var(--s-2)}
+.kf-reading small{font-size:var(--fs-2);color:var(--ink-2)}
+.kf-reading--sig b{color:var(--sub-ink)}
+@media (max-width:600px){.kf-readings{grid-template-columns:1fr 1fr}.kf-reading:nth-child(odd){border-left:0;padding-left:0}.kf-reading:nth-child(n+3){border-top:1px solid var(--rule)}}
+
+/* ---------- 9. 按鈕、分段切換、符號、池章、公告 ---------- */
+.kf-btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:40px;padding:0 14px;
+  font:500 14px/1 var(--f-b);color:var(--ink);background:transparent;border:1px solid var(--rule-2);border-radius:var(--r-1);cursor:pointer;text-decoration:none;white-space:nowrap}
+.kf-btn:hover{background:color-mix(in srgb,var(--ink) 7%,transparent)}
+.kf-btn[aria-pressed="true"],.kf-btn.is-on{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+/* 主要動作（例：買入加碼）：子品牌色實底白字；全頁同時只出現在「訊號」上 */
+.kf-btn--sig{background:var(--sub);border-color:var(--sub);color:#fff;font-weight:700}
+.kf-btn--sig:hover{background:color-mix(in srgb,var(--sub) 86%,#000)}
+/* 次要狀態（例：靜候觀察）：空心、淡字 */
+.kf-btn--quiet{border-color:var(--rule);color:var(--ink-2)}
+/* 分段切換：取代一排膠囊 */
+.kf-seg{display:inline-flex;border:1px solid var(--rule-2);border-radius:var(--r-1);overflow:hidden;max-width:100%;overflow-x:auto;scrollbar-width:none}
+.kf-seg>*{border:0;border-left:1px solid var(--rule);border-radius:0;min-height:38px;padding:0 14px;background:transparent;color:var(--ink-2);font:500 14px/1 var(--f-b);cursor:pointer;white-space:nowrap}
+.kf-seg>*:first-child{border-left:0}
+.kf-seg>*:hover{color:var(--ink)}
+.kf-seg>[aria-pressed="true"],.kf-seg>.is-on{background:var(--ink);color:var(--bg)}
+/* 符號：<svg class="kf-icon"><use href="#kf-buoy"/></svg> */
+.kf-icon{width:20px;height:20px;flex:none;display:inline-block;vertical-align:-4px;color:inherit}
+.kf-icon--s{width:16px;height:16px;vertical-align:-3px}
+/* 池章：<span class="kf-chop">虎</span>；導覽選中加 .is-on 變實底 */
+.kf-chop{display:inline-flex;align-items:center;justify-content:center;flex:none;width:22px;height:22px;
+  border:var(--line-strong) solid currentColor;border-radius:var(--r-chop);font:900 13px/1 var(--f-d);color:var(--ink)}
+.kf-chop.is-on{background:var(--ink);border-color:var(--ink);color:var(--bg)}
+.kf-chop--sig{color:var(--sub-ink)}
+.kf-chop--lg{width:30px;height:30px;font-size:17px}
+/* 公告：燈塔符號＋一行；--alert 為印章紅（全頁只准一個） */
+.kf-notice{display:flex;align-items:flex-start;gap:var(--s-2);padding:var(--s-2) 0;border-top:1px solid var(--buoy);border-bottom:1px solid var(--rule);color:var(--ink);font-size:var(--fs-3)}
+.kf-notice .kf-icon{color:var(--buoy);margin-top:3px}
+.kf-notice b{color:var(--buoy);font-weight:700;margin-right:6px}
+.kf-notice--alert{border-top-color:var(--seal)}
+.kf-notice--alert .kf-icon,.kf-notice--alert b{color:var(--seal)}
+/* 標籤：方角細框（取代膠囊 badge） */
+.kf-tag{display:inline-flex;align-items:center;gap:4px;padding:2px 7px;border:1px solid var(--rule);border-radius:var(--r-1);font:500 var(--fs-1)/1.4 var(--f-b);color:var(--ink-2);white-space:nowrap}
+
+/* 海圖地名牌（Land 街區標籤、地圖上的註記）：方角、細墨線、襯線名、方形街區章；不用膠囊與陰影
+   <span class="kf-place"><i style="--c:#c2306b">03</i>Team Stock<em>11</em></span>　地理註記：<span class="kf-place kf-place--geo">雪山 <em>3886</em></span> */
+.kf-place{display:inline-flex;align-items:center;gap:6px;padding:3px 8px 3px 3px;background:rgba(255,255,255,.9);color:#0e1b2a;
+  border:1px solid #0e1b2a;border-radius:var(--r-1);font:700 14px/1 var(--f-d);white-space:nowrap}
+.kf-place i{font:600 11px/1 var(--f-n);font-style:normal;color:#fff;background:var(--c,#0b2a4a);width:20px;height:20px;display:inline-flex;align-items:center;justify-content:center;border-radius:var(--r-1)}
+.kf-place em{font:600 12px/1 var(--f-n);font-style:normal;color:#4f6073;font-variant-numeric:tabular-nums}
+.kf-place--geo{padding:2px 6px;border-color:transparent;background:rgba(255,255,255,.72);font-size:12px;color:#33414f}
+
+/* ---------- 10. 航線（港口進度；站台 Phase、grace 題材鏈可用） ----------
+   <ol class="kf-route"><li class="is-past">…</li><li class="is-now">…</li><li>…</li></ol> */
+.kf-route{list-style:none;margin:0;padding:var(--s-6) var(--s-4) var(--s-4);display:grid;grid-auto-flow:column;grid-auto-columns:1fr;position:relative;counter-reset:port}
+.kf-route::before{content:"";position:absolute;left:var(--s-4);right:var(--s-4);top:calc(var(--s-6) + 9px);border-top:1.5px dashed var(--ink-3)}
+.kf-route li{position:relative;padding-top:30px;padding-right:var(--s-2);counter-increment:port}
+.kf-route li::before{content:"";position:absolute;top:2px;left:0;width:14px;height:14px;border-radius:50%;border:1.5px solid var(--ink-2);background:var(--bg)}
+.kf-route li.is-past::before{background:var(--ink-2)}
+.kf-route li.is-now::before{width:18px;height:18px;top:0;left:-2px;background:var(--sub);border-color:var(--sub);box-shadow:0 0 0 4px var(--bg),0 0 0 5px var(--sub)}
+.kf-route .kf-log{display:block}
+.kf-route b{display:block;font:700 var(--fs-3)/1.35 var(--f-d)}
+.kf-route li.is-now b{color:var(--sub-ink)}
+@media (max-width:640px){
+  .kf-route{grid-auto-flow:row;padding:var(--s-3) 0 var(--s-3) var(--s-6)}
+  .kf-route::before{left:calc(var(--s-6) - 17px);right:auto;top:var(--s-3);bottom:var(--s-3);border-top:0;border-left:1.5px dashed var(--ink-3)}
+  .kf-route li{padding:0 0 var(--s-4)}
+  .kf-route li::before{left:-23px;top:3px}
+  .kf-route li.is-now::before{left:-25px;top:1px}
+}
+
+/* ---------- 11. 頁尾（規範 v1.1：一行，作品名・負責人・更新節奏・回作品集） ---------- */
+.kf-foot{background:var(--d4);color:var(--d1);font-size:var(--fs-2);padding:18px 0 calc(18px + env(safe-area-inset-bottom,0px))}
+:root[data-theme="night"] .kf-foot{background:var(--d6)}
+@media (prefers-color-scheme:dark){:root:not([data-theme]) .kf-foot{background:var(--d6)}}
+.kf-foot .kf-in{display:flex;flex-wrap:wrap;align-items:center;gap:6px 0}
+.kf-foot .kf-in>*+*::before{content:"·";margin:0 .7em;opacity:.6}
+.kf-foot svg{width:22px;height:22px;vertical-align:-6px;margin-right:8px}
+.kf-foot a,.kf .kf-foot a{color:#fff}
+
+/* ---------- 12. 動態守則 ----------
+   全頁只允許洋流在動（current.svg 的 .flow；Land 為東岸黑潮流帶）。
+   其他轉場 ≤120ms、只動透明度；禁止 translateY 上浮、光暈呼吸、閃爍、打字機游標。 */
+.kf-current .flow{stroke-dasharray:2 10;animation:kf-drift 24s linear infinite}
+@keyframes kf-drift{to{stroke-dashoffset:-240}}
+@media (prefers-reduced-motion:reduce){
+  .kf-current .flow{animation:none}
+  .kf *{transition:none!important;scroll-behavior:auto!important}
+}
+/* ===== 共用件結束 ===== */
+
+/* ===== V10 發行藍圖套用層（KF-V2，2026-12-06 Wesley） ===== */
   :root{
-    --paper:#EEF3F6;
-    --surface:#FFFFFF;
-    --surface-2:#F5F8FA;
-    --ink:#0E1C2B;
-    --ink-soft:#3A4B5C;
-    --ink-faint:#6B7C8C;
-    --line:#D3DEE5;
-    --line-soft:#E3EAEF;
-    --structure:#14506B;
-    --gold:#C67E10;
-    --gold-bright:#E0952A;
-    --cyan:#2C8FA8;
-    --good:#1F8A5B;
-    --warn:#C7891B;
-    --crit:#C8492A;
-    --shadow:0 1px 2px rgba(14,28,43,.06),0 8px 24px -12px rgba(14,28,43,.18);
-    --grid:rgba(20,80,107,.06);
-  }
-  @media (prefers-color-scheme:dark){
-    :root:not([data-theme="light"]){
-      --paper:#0A141E;
-      --surface:#101F2C;
-      --surface-2:#152634;
-      --ink:#E7EEF2;
-      --ink-soft:#A9BBC7;
-      --ink-faint:#6E8494;
-      --line:#22384A;
-      --line-soft:#1A2C3B;
-      --structure:#4F9DBE;
-      --gold:#E0952A;
-      --gold-bright:#F0AF4A;
-      --cyan:#4FB5CE;
-      --good:#3FB27E;
-      --warn:#E0A73A;
-      --crit:#E86B4B;
-      --shadow:0 1px 2px rgba(0,0,0,.3),0 12px 32px -14px rgba(0,0,0,.6);
-      --grid:rgba(79,157,190,.08);
-    }
-  }
-  :root[data-theme="dark"]{
-    --paper:#0A141E;
-    --surface:#101F2C;
-    --surface-2:#152634;
-    --ink:#E7EEF2;
-    --ink-soft:#A9BBC7;
-    --ink-faint:#6E8494;
-    --line:#22384A;
-    --line-soft:#1A2C3B;
-    --structure:#4F9DBE;
-    --gold:#E0952A;
-    --gold-bright:#F0AF4A;
-    --cyan:#4FB5CE;
-    --good:#3FB27E;
-    --warn:#E0A73A;
-    --crit:#E86B4B;
-    --shadow:0 1px 2px rgba(0,0,0,.3),0 12px 32px -14px rgba(0,0,0,.6);
-    --grid:rgba(79,157,190,.08);
+    --sub:#5a6676;--sub-hi:#9aa6b4;
+    /* 舊變數對照：顏色全改由 KF-V2 token 供應；金色只留給「延後」一處（--buoy） */
+    --paper:var(--bg);--ink-soft:var(--ink-2);--ink-faint:var(--ink-2);--line:var(--rule);--line-soft:var(--rule);
+    --structure:var(--link);--cyan:var(--link);--good:var(--current);
   }
   *{box-sizing:border-box}
   html{-webkit-text-size-adjust:100%}
-  body{
-    margin:0;
-    background:
-      linear-gradient(var(--grid) 1px,transparent 1px) 0 0/28px 28px,
-      linear-gradient(90deg,var(--grid) 1px,transparent 1px) 0 0/28px 28px,
-      var(--paper);
-    color:var(--ink);
-    font-family:"Noto Sans TC",system-ui,sans-serif;
-    line-height:1.7;
-    font-size:16px;
-  }
+  body{margin:0;overflow-x:hidden}
   .wrap{max-width:1080px;margin:0 auto;padding:0 24px}
   section{padding:56px 0;border-top:1px solid var(--line-soft)}
   h1,h2,h3{font-family:"Noto Serif TC",serif;text-wrap:balance;letter-spacing:.01em}
-  .mono{font-family:"IBM Plex Mono",ui-monospace,monospace;font-variant-numeric:tabular-nums}
-  .eyebrow{
-    font-family:"IBM Plex Mono",monospace;font-size:.72rem;font-weight:600;
-    letter-spacing:.22em;text-transform:uppercase;color:var(--cyan);
-    display:flex;align-items:center;gap:10px;margin:0 0 14px;
-  }
-  .eyebrow::before{content:"";width:26px;height:1px;background:var(--cyan);flex:none}
+  .mono{font-family:var(--f-n);font-weight:600;font-variant-numeric:tabular-nums}
+  .kf-eyebrow{margin:0 0 10px}
 
   /* ---------- HERO ---------- */
-  .hero{
-    position:relative;overflow:hidden;
-    border-top:none;padding:0;
-    background:
-      radial-gradient(120% 100% at 82% -10%,rgba(224,149,42,.16),transparent 55%),
-      radial-gradient(90% 90% at 0% 110%,rgba(44,143,168,.14),transparent 55%),
-      var(--ink);
-    color:#EDF2F5;
-  }
+  /* hero 底固定黑潮藍（兩模式相同；修深色模式白字疊淺底看不到） */
+  .hero{position:relative;overflow:hidden;border-top:1px solid rgba(207,230,245,.14);padding:0;background:#0b2a4a;color:#e4edf5}
   .hero .wrap{padding-top:64px;padding-bottom:64px}
-  .hero .grid-ov{position:absolute;inset:0;
-    background:
-      linear-gradient(rgba(255,255,255,.045) 1px,transparent 1px) 0 0/34px 34px,
-      linear-gradient(90deg,rgba(255,255,255,.045) 1px,transparent 1px) 0 0/34px 34px;
-    -webkit-mask-image:radial-gradient(120% 90% at 70% 20%,#000,transparent 80%);
-            mask-image:radial-gradient(120% 90% at 70% 20%,#000,transparent 80%);
-    pointer-events:none}
+  .hero .kf-grid{position:absolute;inset:0;--grid:rgba(207,230,245,.06);pointer-events:none}
   .hero-top{position:relative;display:flex;justify-content:space-between;
-    gap:16px;flex-wrap:wrap;font-family:"IBM Plex Mono",monospace;
+    gap:16px;flex-wrap:wrap;font-family:var(--f-n);
     font-size:.72rem;letter-spacing:.16em;color:#9FB6C4;text-transform:uppercase}
-  .hero-top b{color:var(--gold-bright);font-weight:600}
+  .hero-top b{color:#e0a43a;font-weight:600}
   .stamp{position:relative;display:flex;align-items:baseline;gap:20px;margin:30px 0 6px;flex-wrap:wrap}
-  .stamp .v{
-    font-family:"Noto Serif TC",serif;font-weight:900;font-size:clamp(4.2rem,15vw,9rem);
-    line-height:.82;letter-spacing:-.02em;
-    background:linear-gradient(180deg,#fff,#C9D8E1);-webkit-background-clip:text;
-    background-clip:text;color:transparent;
-  }
-  .stamp .tag{
-    font-family:"IBM Plex Mono",monospace;font-size:.8rem;letter-spacing:.12em;
-    color:var(--ink);background:var(--gold-bright);padding:6px 12px;border-radius:2px;
-    transform:translateY(-14px);font-weight:600;white-space:nowrap;
-  }
+  .stamp .v{font:800 clamp(4.2rem,15vw,9rem)/.82 var(--f-n);letter-spacing:-.01em;color:#cfe6f5}
+  .stamp .tag{font:600 12px/1 var(--f-n);letter-spacing:.16em;color:#cfe6f5;border:1px solid rgba(207,230,245,.5);padding:6px 10px;border-radius:2px;align-self:center;white-space:nowrap}
   .hero h1{position:relative;font-size:clamp(1.9rem,4.6vw,3rem);font-weight:700;
     margin:.1em 0 .35em;color:#fff;max-width:20ch}
   .hero p.lede{position:relative;font-size:1.12rem;color:#C4D3DD;max-width:62ch;margin:0 0 30px}
   .hero-meta{position:relative;display:flex;gap:0;flex-wrap:wrap;
-    border:1px solid rgba(255,255,255,.14);border-radius:6px;overflow:hidden;width:fit-content;max-width:100%}
+    border:1px solid rgba(207,230,245,.3);border-radius:0;overflow:hidden;width:fit-content;max-width:100%}
   .hero-meta div{padding:14px 22px;border-right:1px solid rgba(255,255,255,.14)}
   .hero-meta div:last-child{border-right:none}
-  .hero-meta .k{font-family:"IBM Plex Mono",monospace;font-size:.66rem;letter-spacing:.16em;
+  .hero-meta .k{font-family:var(--f-n);font-size:.66rem;letter-spacing:.16em;
     text-transform:uppercase;color:#8EA6B4;margin-bottom:3px}
-  .hero-meta .val{font-family:"Noto Serif TC",serif;font-size:1.4rem;font-weight:700;color:#fff}
-  .hero-meta .val small{font-size:.8rem;color:var(--gold-bright);font-family:"IBM Plex Mono",monospace;font-weight:500}
+  .hero-meta .val{font:800 1.4rem/1.2 var(--f-n);font-variant-numeric:tabular-nums;color:#fff}
+  .hero-meta .val small{font-size:.8rem;color:#cfe6f5;font-family:var(--f-b);font-weight:500}
 
   /* ---------- generic ---------- */
   .lead-h{font-size:clamp(1.5rem,3vw,2.05rem);font-weight:700;margin:0 0 .5em;line-height:1.25}
   .section-intro{color:var(--ink-soft);max-width:64ch;font-size:1.02rem;margin:0 0 34px}
 
   /* ---------- GATE ---------- */
-  .gate{background:var(--structure);color:#EAF3F6;border-radius:14px;overflow:hidden;
-    box-shadow:var(--shadow);position:relative}
-  .gate::after{content:"";position:absolute;inset:0;
-    background:linear-gradient(90deg,transparent,rgba(224,149,42,.14));pointer-events:none}
+  .gate{background:var(--surface);border:1px solid var(--rule);border-top:3px solid var(--sub);border-radius:var(--r-1);overflow:hidden;position:relative}
   .gate-inner{position:relative;display:grid;grid-template-columns:1.4fr 1fr;gap:0}
-  .gate-l{padding:38px 40px}
-  .gate-l .eyebrow{color:var(--gold-bright)}
-  .gate-l .eyebrow::before{background:var(--gold-bright)}
-  .gate-l h2{color:#fff;font-size:1.75rem;margin:0 0 .4em}
-  .gate-l p{color:#C6DCE4;margin:0 0 1em;max-width:46ch}
-  .gate-r{padding:38px 40px;background:rgba(0,0,0,.16);border-left:1px solid rgba(255,255,255,.12);
-    display:flex;flex-direction:column;justify-content:center;gap:18px}
+  .gate-l{padding:32px 36px}
+  .gate-l h2{color:var(--ink);font-size:var(--fs-6);margin:0 0 .4em}
+  .gate-l p{color:var(--ink-2);margin:0 0 1em;max-width:46ch}
+  .gate-r{padding:32px 36px;background:var(--surface-2);border-left:1px solid var(--rule);display:flex;flex-direction:column;justify-content:center;gap:18px}
   .countpair{display:flex;align-items:baseline;gap:12px}
-  .countpair .big{font-family:"IBM Plex Mono",monospace;font-weight:600;font-size:2.6rem;
-    color:var(--gold-bright);line-height:1}
-  .countpair .lbl{font-size:.9rem;color:#B7CDD6}
-  .bar{height:8px;border-radius:20px;background:rgba(255,255,255,.16);overflow:hidden}
-  .bar span{display:block;height:100%;background:linear-gradient(90deg,var(--cyan),var(--gold-bright));border-radius:20px}
-  .gate-note{font-family:"IBM Plex Mono",monospace;font-size:.74rem;letter-spacing:.05em;color:#9FBBC6}
+  .countpair .big{font:800 2.6rem/1 var(--f-n);font-variant-numeric:tabular-nums;color:var(--sub-ink)}
+  .countpair .lbl{font-size:.9rem;color:var(--ink-2)}
+  .bar{height:6px;background:var(--rule);overflow:hidden}
+  .bar span{display:block;height:100%;background:var(--ink)}
+  .gate-note{font:600 var(--fs-2)/1.5 var(--f-n);letter-spacing:.02em;color:var(--ink-2)}
 
   /* ---------- LINES (axes) ---------- */
   .lines{display:grid;grid-template-columns:repeat(3,1fr);gap:20px}
-  .line{background:var(--surface);border:1px solid var(--line);border-radius:12px;
-    box-shadow:var(--shadow);display:flex;flex-direction:column;overflow:hidden}
+  .line{background:var(--surface);border:1px solid var(--rule);border-radius:var(--r-1);display:flex;flex-direction:column;overflow:hidden}
   .line-head{padding:22px 22px 18px;border-bottom:1px solid var(--line-soft);position:relative}
-  .line-head::before{content:"";position:absolute;top:0;left:0;right:0;height:3px}
-  .line.a .line-head::before{background:var(--structure)}
-  .line.b .line-head::before{background:var(--cyan)}
-  .line.c .line-head::before{background:var(--gold)}
-  .line-code{font-family:"IBM Plex Mono",monospace;font-size:.72rem;font-weight:600;
+  .line-head::before{content:"";position:absolute;top:0;left:0;right:0;height:2px;background:var(--rule-2)}
+  .line-code{font-family:var(--f-n);font-size:.72rem;font-weight:600;
     letter-spacing:.14em;color:var(--ink-faint)}
-  .line.a .line-code{color:var(--structure)}
-  .line.b .line-code{color:var(--cyan)}
-  .line.c .line-code{color:var(--gold)}
-  .line-head h3{font-size:1.24rem;margin:.25em 0 .15em}
+  .line-head h3{font-size:var(--fs-5);margin:.25em 0 .15em}
   .line-head .sub{font-size:.85rem;color:var(--ink-faint);margin:0}
   .line-body{padding:8px 22px 22px;flex:1}
-  .task{padding:15px 0;border-bottom:1px dashed var(--line-soft);display:flex;flex-direction:column;gap:7px}
+  .task{padding:15px 0;border-bottom:1px solid var(--rule);display:flex;flex-direction:column;gap:7px}
   .task:last-child{border-bottom:none}
   .task .t-top{display:flex;align-items:center;gap:8px;justify-content:space-between}
-  .task .t-id{font-family:"IBM Plex Mono",monospace;font-size:.74rem;color:var(--ink-faint);font-weight:600}
+  .task .t-id{font-family:var(--f-n);font-size:.74rem;color:var(--ink-faint);font-weight:600}
   .task .t-name{font-weight:500;font-size:.98rem;line-height:1.4}
-  .task .t-out{font-family:"IBM Plex Mono",monospace;font-size:.76rem;color:var(--structure);
-    background:var(--surface-2);border:1px solid var(--line-soft);padding:2px 7px;border-radius:4px;
+  .task .t-out{font-family:var(--f-n);font-size:.76rem;color:var(--structure);
+    background:var(--surface-2);border:1px solid var(--rule);padding:2px 7px;border-radius:var(--r-1);
     display:inline-block;word-break:break-all}
   .task .t-owner{font-size:.78rem;color:var(--ink-faint)}
   .task .t-owner b{color:var(--ink-soft);font-weight:600}
 
-  .pill{font-family:"IBM Plex Mono",monospace;font-size:.66rem;font-weight:600;letter-spacing:.08em;
-    padding:3px 9px;border-radius:20px;white-space:nowrap;border:1px solid transparent}
-  .p-plan{color:var(--ink-faint);background:var(--surface-2);border-color:var(--line)}
-  .p-mvp{color:var(--cyan);background:color-mix(in srgb,var(--cyan) 12%,transparent);border-color:color-mix(in srgb,var(--cyan) 30%,transparent)}
-  .p-ready{color:var(--good);background:color-mix(in srgb,var(--good) 12%,transparent);border-color:color-mix(in srgb,var(--good) 30%,transparent)}
-  .p-gate{color:var(--gold);background:color-mix(in srgb,var(--gold) 14%,transparent);border-color:color-mix(in srgb,var(--gold) 32%,transparent)}
+  .pill{font:500 var(--fs-1)/1.4 var(--f-b);padding:2px 7px;border-radius:var(--r-1);white-space:nowrap;border:1px solid var(--rule);color:var(--ink-2)}
+  .p-plan{}
+  .p-mvp{color:var(--link)}
+  .p-ready{color:var(--current);border-color:var(--current);font-weight:700}
+  .p-gate{color:var(--ink);border-color:var(--rule-2);font-weight:700}
 
   /* ---------- SEQUENCE ---------- */
   .seq{display:flex;flex-direction:column;gap:0;counter-reset:step}
   .step{display:grid;grid-template-columns:64px 1fr auto;gap:20px;align-items:center;
     padding:18px 0;border-bottom:1px solid var(--line-soft)}
   .step:last-child{border-bottom:none}
-  .step .num{font-family:"IBM Plex Mono",monospace;font-weight:600;font-size:1.4rem;color:var(--gold);
+  .step .num{font-family:var(--f-n);font-weight:800;font-size:1.4rem;color:var(--ink-3);font-variant-numeric:tabular-nums;
     display:flex;align-items:center;gap:0}
   .step .num::before{counter-increment:step;content:counter(step,decimal-leading-zero)}
-  .step .body h4{margin:0 0 2px;font-family:"Noto Sans TC";font-weight:700;font-size:1.02rem}
+  .step .body h4{margin:0 0 2px;font-family:var(--f-b);font-weight:700;font-size:1.02rem}
   .step .body p{margin:0;font-size:.88rem;color:var(--ink-faint)}
   .step .body p .mono{color:var(--structure);font-size:.82rem}
   .wsjf{display:flex;align-items:center;gap:10px;justify-self:end}
-  .stars{color:var(--gold-bright);letter-spacing:1px;font-size:.85rem}
-  .stars .off{color:var(--line)}
-  .wsjf .who{font-family:"IBM Plex Mono",monospace;font-size:.72rem;color:var(--ink-faint);
-    border:1px solid var(--line);border-radius:20px;padding:2px 8px}
+  .stars{color:var(--ink);letter-spacing:1px;font-size:.85rem}
+  .stars .off{color:var(--rule)}
+  .wsjf .who{font-family:var(--f-n);font-size:.72rem;color:var(--ink-faint);
+    border:1px solid var(--rule);border-radius:var(--r-1);padding:2px 8px}
 
   /* ---------- POOLS ---------- */
   .pools{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin-top:8px}
-  .pool{background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:18px;
-    box-shadow:var(--shadow)}
+  .pool{background:var(--surface);border:1px solid var(--rule);border-radius:var(--r-1);padding:18px}
   .pool .pname{font-family:"Noto Serif TC";font-weight:700;font-size:1.02rem;margin-bottom:10px;
     display:flex;align-items:center;gap:7px}
-  .pool .dot{width:9px;height:9px;border-radius:50%;flex:none}
-  .pool .pn{font-family:"IBM Plex Mono",monospace;font-size:2rem;font-weight:600;line-height:1;color:var(--ink)}
+  .pool .pn{font-family:var(--f-n);font-size:2rem;font-weight:800;line-height:1;color:var(--ink)}
   .pool .pn small{font-size:.8rem;color:var(--ink-faint);font-weight:400}
   .pool .pmeta{font-size:.8rem;color:var(--ink-faint);margin-top:6px}
 
   /* ---------- RISK ---------- */
-  .tbl-scroll{overflow-x:auto;border:1px solid var(--line);border-radius:12px;box-shadow:var(--shadow)}
+  .tbl-scroll{overflow-x:auto;border:1px solid var(--rule);border-radius:var(--r-1)}
   table{border-collapse:collapse;width:100%;min-width:640px;background:var(--surface)}
   th,td{text-align:left;padding:14px 18px;border-bottom:1px solid var(--line-soft);font-size:.92rem;vertical-align:top}
-  thead th{font-family:"IBM Plex Mono",monospace;font-size:.7rem;letter-spacing:.12em;text-transform:uppercase;
+  thead th{font-family:var(--f-n);font-size:.7rem;letter-spacing:.12em;text-transform:uppercase;
     color:var(--ink-faint);font-weight:600;background:var(--surface-2)}
   tbody tr:last-child td{border-bottom:none}
   td .risk-name{font-weight:600;color:var(--ink)}
-  .lvl{font-family:"IBM Plex Mono",monospace;font-size:.72rem;font-weight:600;padding:2px 8px;border-radius:4px;white-space:nowrap}
-  .lvl.h{color:var(--crit);background:color-mix(in srgb,var(--crit) 12%,transparent)}
-  .lvl.m{color:var(--warn);background:color-mix(in srgb,var(--warn) 14%,transparent)}
-  .lvl.l{color:var(--good);background:color-mix(in srgb,var(--good) 12%,transparent)}
-  .lvl.sure{color:#fff;background:var(--crit)}
+  .lvl{font:600 var(--fs-1)/1.4 var(--f-b);padding:1px 7px;border:1px solid var(--rule);border-radius:var(--r-1);white-space:nowrap;color:var(--ink-2)}
+  .lvl.h{color:var(--ink);border-color:var(--rule-2);font-weight:700}
+  .lvl.m{}
+  .lvl.l{color:var(--ink-3);border-style:dashed}
+  .lvl.sure{color:#fff;background:var(--seal);border-color:var(--seal)}  /* 全頁唯一印章紅 */
 
   /* ---------- GATES / decisions ---------- */
   .decisions{display:grid;grid-template-columns:repeat(2,1fr);gap:16px}
-  .dec{background:var(--surface);border:1px solid var(--line);border-left:3px solid var(--gold);
-    border-radius:0 10px 10px 0;padding:20px 22px;box-shadow:var(--shadow)}
-  .dec .q{font-family:"IBM Plex Mono",monospace;font-size:.74rem;font-weight:600;color:var(--gold);letter-spacing:.1em}
-  .dec h4{margin:.4em 0 .4em;font-family:"Noto Sans TC";font-weight:700;font-size:1.02rem;line-height:1.45}
-  .dec p{margin:0;font-size:.86rem;color:var(--ink-faint)}
-  .dec .urg{margin-top:12px;display:inline-flex;align-items:center;gap:6px;font-size:.74rem;
-    font-family:"IBM Plex Mono",monospace;color:var(--ink-soft)}
-  .dec .urg::before{content:"";width:8px;height:8px;border-radius:50%;background:var(--crit)}
-  .dec.mid .urg::before{background:var(--warn)}
+  .dec{background:var(--surface);border:1px solid var(--rule);border-left:3px solid var(--rule-2);border-radius:var(--r-1);padding:20px 22px}
+  .dec .q{font:800 var(--fs-2)/1 var(--f-n);color:var(--ink-2);letter-spacing:.1em}
+  .dec h4{margin:.4em 0 .4em;font-family:var(--f-d);font-weight:700;font-size:var(--fs-5);line-height:1.4}
+  .dec p{margin:0;font-size:.9rem;color:var(--ink-2)}
+  .dec .urg{margin-top:12px;display:inline-flex;align-items:center;gap:6px;font:600 var(--fs-2)/1 var(--f-b);color:var(--ink)}
+  .dec .urg::before{content:"";width:8px;height:8px;background:var(--ink)}
+  .dec.mid .urg{color:var(--ink-2)}
+  .dec.mid .urg::before{background:transparent;border:1.5px solid var(--ink-2)}
 
   /* ---------- footer ---------- */
-  footer{padding:40px 0 60px;color:var(--ink-faint);font-size:.84rem;text-align:center;border-top:1px solid var(--line-soft)}
-  footer .fl{font-family:"IBM Plex Mono",monospace;letter-spacing:.06em}
-  footer b{color:var(--ink-soft)}
 
   @media (max-width:860px){
     .lines{grid-template-columns:1fr}
@@ -266,81 +467,84 @@
     .hero-meta{width:100%}
     .hero-meta div{flex:1 1 40%}
   }
-  @media (prefers-reduced-motion:no-preference){
-    .bar span{animation:grow 1.1s cubic-bezier(.2,.7,.2,1) both}
-    @keyframes grow{from{width:0 !important}}
-  }
-  /* ---------- 品牌頁首色帶／一行頁尾（品牌規範 v1.1，2026-12-05；兩模式同為黑潮藍） ---------- */
-  .brand-band{position:relative;background:#0b2a4a;color:#fff;overflow:hidden}
-  .band-flow{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
-  .band-flow path{fill:none;stroke-linecap:round}
-  .band-flow .flow{stroke-dasharray:3 18;animation:drift 9s linear infinite}
-  @keyframes drift{to{stroke-dashoffset:-210}}
-  @media(prefers-reduced-motion:reduce){.band-flow .flow{animation:none}}
-  .brand-in{position:relative;max-width:1080px;margin:0 auto;padding:14px 24px;display:flex;align-items:center;justify-content:space-between;gap:12px}
-  .brand-l{display:flex;align-items:center;gap:10px;min-width:0}
-  .brand-seal{display:inline-flex;flex:none;border-radius:11px}
-  .brand-seal svg{width:48px;height:48px;display:block}
-  .work-mark{flex:none;width:48px;height:48px;border-radius:11px;background:#5a6676;color:#fff;display:inline-flex;align-items:center;justify-content:center;font:900 24px/1 "Noto Serif TC",serif}
-  .brand-txt{display:flex;flex-direction:column;gap:4px;min-width:0}
-  .brand-name{font:900 20px/1.2 "Noto Serif TC",serif;letter-spacing:.04em;color:#fff;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-  .brand-unit{font-size:12px;line-height:1;color:#cfe6f5;font-weight:500;white-space:nowrap}
-  .brand-r{flex:none;display:flex;flex-direction:column;align-items:flex-end;gap:4px}
-  .brand-fig{font:800 30px/1 "Red Hat Display","Segoe UI",sans-serif;font-variant-numeric:tabular-nums;color:#fff;white-space:nowrap}
-  .brand-fig small{font-size:.6em;font-weight:600;color:#cfe6f5;margin-right:6px}
-  .brand-cap{font-size:12px;line-height:1;color:#cfe6f5;white-space:nowrap}
-  .brand-band :focus-visible{outline:2px solid #fff;outline-offset:3px}
-  footer .foot-line{display:flex;align-items:center;justify-content:center;gap:10px;flex-wrap:wrap;margin:0}
-  footer .foot-line .brand-seal svg{width:24px;height:24px}
-  footer .foot-line .brand-seal{border-radius:6px}
-  footer .foot-line .sep{opacity:.5}
-  @media (max-width:600px){
-    .brand-in{padding:10px 14px;gap:8px}
-    .brand-l{gap:6px}
-    .brand-seal svg,.work-mark{width:28px;height:28px}
-    .brand-seal,.work-mark{border-radius:7px}
-    .work-mark{font-size:15px}
-    .brand-name{font-size:15px;letter-spacing:0}
-    .brand-unit{font-size:11px}
-    .brand-fig{font-size:20px}
-    .brand-cap{display:none}
-  }
+  /* 頁首色帶補充（與站台首頁相同） */
+  .brand-txt{display:flex;flex-direction:column;min-width:0}
+  .theme-seg{border-color:rgba(255,255,255,.45)}
+  .theme-seg>button{display:inline-flex;align-items:center;gap:6px;padding:0 12px;color:rgba(207,230,245,.85);border-left-color:rgba(255,255,255,.25)}
+  .theme-seg>button:hover{color:#fff}
+  .theme-seg>button[aria-pressed="true"]{background:#fff;color:var(--d4)}
+  @media (max-width:600px){.theme-seg .kf-btn-label{display:none}.theme-seg>button{padding:0 9px;min-height:34px}.kf-band-fig span{display:none}}
+  .kf-foot b{color:#fff;font-weight:700}
+  .kf-foot .foot-seal{display:inline-flex}
+  @media (max-width:600px){.wrap{padding:0 20px}.gate-l,.gate-r{padding:24px 20px}.hero-meta div{padding:12px 14px}.hero-meta .val{font-size:1.2rem}}
 </style>
+</head>
+<body class="kf kf-grid">
 
-<svg width="0" height="0" style="position:absolute" aria-hidden="true">
-  <symbol id="seal" viewBox="0 0 48 48">
-    <rect x="1" y="1" width="46" height="46" rx="11" fill="#d93a1f"/>
-    <text x="24" y="22" text-anchor="middle" font-family="Red Hat Display,Segoe UI,sans-serif" font-weight="800" font-size="15" fill="#fff">JW</text>
-    <path d="M9 30c5-4 10 4 15 0s10-4 15 0M9 37c5-4 10 4 15 0s10-4 15 0" fill="none" stroke="#fff" stroke-width="2.6" stroke-linecap="round"/>
-  </symbol>
+<svg xmlns="http://www.w3.org/2000/svg" width="0" height="0" style="position:absolute" aria-hidden="true">
+  <!-- KF-V2 海圖線描符號 sprite：20×20、線寬 1.5、顏色跟隨 currentColor。
+       用法：<svg class="kf-icon"><use href="#kf-anchor"/></svg>（sprite 請 inline 貼在 <body> 開頭）
+       11 組：錨、旗號、浮標、燈塔、暗礁、潮流箭頭、測深點、羅經花、港口、日誌、日航／夜航（日、月兩個 symbol 算一組） -->
+  <symbol id="kf-anchor" viewBox="0 0 20 20"><g fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="10" cy="3.6" r="1.6"/><path d="M10 5.2V17.2M6.6 8.2H13.4M3.6 12.4Q4.4 17.2 10 17.2T16.4 12.4M2.4 13.8 3.6 12.4 5 13.4M15 13.4 16.4 12.4 17.6 13.8"/></g></symbol>
+  <symbol id="kf-flag" viewBox="0 0 20 20"><g fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M5 18V2.5"/><path d="M5 3H15.5L12.8 6.6 15.5 10.2H5"/></g></symbol>
+  <symbol id="kf-buoy" viewBox="0 0 20 20"><g fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M7 14.6 10 3.6 13 14.6Z"/><path d="M8.1 10.6H11.9"/><path d="M2.5 17.4Q4.3 16.2 6.1 17.4T9.7 17.4 13.3 17.4 16.9 17.4"/></g></symbol>
+  <symbol id="kf-light" viewBox="0 0 20 20"><g fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M8 17 8.8 7.4H11.2L12 17Z"/><path d="M8.6 7.4V5.2H11.4V7.4M9 5.2 10 3.6 11 5.2"/><path d="M13.6 5.4 17.2 4M13.6 7.2 17.2 8.4M6.4 5.4 2.8 4M6.4 7.2 2.8 8.4M5.4 17H14.6"/></g></symbol>
+  <symbol id="kf-reef" viewBox="0 0 20 20"><g fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><path d="M10 3.5V16.5M3.5 10H16.5"/></g><g fill="currentColor"><circle cx="6" cy="6" r="1.1"/><circle cx="14" cy="6" r="1.1"/><circle cx="6" cy="14" r="1.1"/><circle cx="14" cy="14" r="1.1"/></g></symbol>
+  <symbol id="kf-arrow" viewBox="0 0 20 20"><g fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M3 10H16.6M12.8 6.4 16.6 10 12.8 13.6"/><path d="M3 10 1.8 7.4M5.6 10 4.4 7.4M8.2 10 7 7.4"/></g></symbol>
+  <symbol id="kf-sound" viewBox="0 0 20 20"><circle cx="4.8" cy="10" r="1.7" fill="currentColor"/><g fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M9 7.2 10.4 6V14.2"/><path d="M13 8Q13.6 6 15.4 6.2T16.6 8.6Q16 10.4 13 14.2H17"/></g></symbol>
+  <symbol id="kf-rose" viewBox="0 0 20 20"><g fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"><path d="M10 1.5 11.8 8.2 18.5 10 11.8 11.8 10 18.5 8.2 11.8 1.5 10 8.2 8.2Z"/><circle cx="10" cy="10" r="1.2"/></g></symbol>
+  <symbol id="kf-port" viewBox="0 0 20 20"><g fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M3.6 16A6.6 6.6 0 0 1 8.4 9.6M11.6 9.6A6.6 6.6 0 0 1 16.4 16"/><path d="M10 2.6V11.4M7.8 9.2 10 11.4 12.2 9.2"/><path d="M1.8 17.6H18.2"/></g></symbol>
+  <symbol id="kf-log" viewBox="0 0 20 20"><g fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M10 5.4C8 4 5 3.8 2.5 4.5V16C5 15.3 8 15.5 10 16.9 12 15.5 15 15.3 17.5 16V4.5C15 3.8 12 4 10 5.4Z"/><path d="M10 5.4V16.9M4.6 8H8M4.6 10.6H8M12 8H15.4"/></g></symbol>
+  <symbol id="kf-sun" viewBox="0 0 20 20"><g fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><circle cx="10" cy="10" r="3.4"/><path d="M10 2V3.8M10 16.2V18M2 10H3.8M16.2 10H18M4.3 4.3 5.6 5.6M14.4 14.4 15.7 15.7M4.3 15.7 5.6 14.4M14.4 5.6 15.7 4.3"/></g></symbol>
+  <symbol id="kf-moon" viewBox="0 0 20 20"><path d="M15.8 12.6A6.6 6.6 0 0 1 7.4 4.2 6.6 6.6 0 1 0 15.8 12.6Z" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/></symbol>
+  <!-- 品牌洋流章（規範 v1.1 原樣，供頁首使用） -->
+  <symbol id="seal" viewBox="0 0 48 48"><rect x="1" y="1" width="46" height="46" rx="11" fill="#d93a1f"/><text x="24" y="22" text-anchor="middle" font-family="Red Hat Display,Segoe UI,sans-serif" font-weight="800" font-size="15" fill="#fff">JW</text><path d="M9 30c5-4 10 4 15 0s10-4 15 0M9 37c5-4 10 4 15 0s10-4 15 0" fill="none" stroke="#fff" stroke-width="2.6" stroke-linecap="round"/></symbol>
 </svg>
 
-<!-- 品牌頁首色帶：洋流章（回站台頂端）＋作品章「站」 -->
-<div class="brand-band" id="top">
-  <svg class="band-flow" viewBox="0 0 1200 80" preserveAspectRatio="none" aria-hidden="true">
-    <path d="M0 52 C200 30 400 70 600 48 S1000 26 1200 46" stroke="rgba(82,211,193,.14)" stroke-width="18"/>
-    <path class="flow" d="M0 52 C200 30 400 70 600 48 S1000 26 1200 46" stroke="rgba(82,211,193,.55)" stroke-width="1.6"/>
-    <path class="flow" d="M0 28 C220 12 420 44 640 26 S1000 8 1200 22" stroke="rgba(207,230,245,.16)" stroke-width="1.2" style="animation-duration:12s"/>
-    <path class="flow" d="M0 72 C240 58 460 84 660 68 S1020 52 1200 66" stroke="rgba(207,230,245,.12)" stroke-width="1.2" style="animation-duration:15s"/>
-  </svg>
-  <div class="brand-in">
-    <div class="brand-l">
-      <a class="brand-seal" href="../index.html" title="回站台頂端" aria-label="回 Magic Lab 站台頂端"><svg aria-hidden="true"><use href="#seal"/></svg></a>
-      <span class="work-mark" aria-hidden="true">站</span>
-      <span class="brand-txt"><span class="brand-name">Magic Lab 站台</span><span class="brand-unit">先鋒號 Pathfinder · V10 發行藍圖</span></span>
-    </div>
-    <div class="brand-r" title="財富藍圖目前進度">
-      <span class="brand-fig"><small>Phase</small>4／6</span>
-      <span class="brand-cap">V10 進行中</span>
+<!-- 頁首色帶：洋流章（只回站台頂端）＋作品章「站」；右側進度＋日航／夜航 -->
+<header class="kf-band" id="top">
+<svg xmlns="http://www.w3.org/2000/svg" class="kf-current" viewBox="0 0 1200 120" preserveAspectRatio="none" aria-hidden="true" focusable="false">
+  <!-- KF-V2 頁首洋流：7 條平行細流線，由左下往右上（黑潮由南往北）。
+       只有中間第 4 條（.flow）流動；prefers-reduced-motion 時靜止。
+       建議 inline 貼進頁首色帶（外連 <img> 時部分瀏覽器不跑 CSS 動畫）。 -->
+  <style>
+    .kf-current path{fill:none;stroke-linecap:round;vector-effect:non-scaling-stroke}
+    .kf-current .flow{stroke-dasharray:2 10;animation:kf-drift 24s linear infinite}
+    @keyframes kf-drift{to{stroke-dashoffset:-240}}
+    @media (prefers-reduced-motion:reduce){.kf-current .flow{animation:none}}
+  </style>
+  <g stroke="#cfe6f5" stroke-width="1">
+    <path d="M0 74C260 74 420 22 660 30S1020 4 1200 -8" stroke-opacity=".12"/>
+    <path d="M0 84C260 84 420 32 660 40S1020 14 1200 2" stroke-opacity=".24"/>
+    <path d="M0 94C260 94 420 42 660 50S1020 24 1200 12" stroke-opacity=".16"/>
+    <path d="M0 114C260 114 420 62 660 70S1020 44 1200 32" stroke-opacity=".16"/>
+    <path d="M0 124C260 124 420 72 660 80S1020 54 1200 42" stroke-opacity=".32"/>
+    <path d="M0 134C260 134 420 82 660 90S1020 64 1200 52" stroke-opacity=".12"/>
+  </g>
+  <path class="flow" d="M0 104C260 104 420 52 660 60S1020 34 1200 22" stroke="#52d3c1" stroke-width="1.5"/>
+</svg>
+  <div class="kf-band-in">
+    <a class="kf-brand" href="../index.html" title="回站台頂端" aria-label="回 Magic Lab 站台頂端">
+      <svg class="kf-seal" aria-hidden="true"><use href="#seal"/></svg>
+      <span class="kf-mark" aria-hidden="true">站</span>
+      <span class="brand-txt"><span class="kf-band-name">Magic Lab 站台</span><span class="kf-band-sub">先鋒號 Pathfinder · V10 發行藍圖</span></span>
+    </a>
+    <div class="kf-band-r">
+      <div class="kf-band-fig" title="財富藍圖目前進度"><b>4／6</b><span>Phase · V10 進行中</span></div>
+      <div class="kf-seg theme-seg" role="group" aria-label="切換日航／夜航">
+        <button type="button" data-theme-set="day" aria-pressed="false" aria-label="日航（淺色）"><svg class="kf-icon kf-icon--s" aria-hidden="true"><use href="#kf-sun"/></svg><span class="kf-btn-label">日航</span></button>
+        <button type="button" data-theme-set="night" aria-pressed="false" aria-label="夜航（深色）"><svg class="kf-icon kf-icon--s" aria-hidden="true"><use href="#kf-moon"/></svg><span class="kf-btn-label">夜航</span></button>
+      </div>
     </div>
   </div>
-</div>
+  <div class="kf-band-note" aria-hidden="true"><svg class="kf-icon"><use href="#kf-arrow"/></svg>黑潮 2.5 kn</div>
+</header>
 
-<header class="hero">
-  <div class="grid-ov"></div>
+<section class="hero">
+  <div class="kf-grid"></div>
   <div class="wrap">
     <div class="hero-top">
-      <span>MAGIC LAB · 獨立創新研發單位</span>
+      <span>先鋒號 Pathfinder · Kuroshio Fleet</span>
       <span>發行窗口 · <b>延後（原訂 2026 年 9 月，待重訂）</b></span>
     </div>
 
@@ -359,18 +563,18 @@
       <div><div class="k">解鎖里程</div><div class="val">126D</div></div>
     </div>
   </div>
-</header>
+</section>
 
 <section id="gate">
   <div class="wrap">
-    <p class="eyebrow">臨界點 · The 126-Day Gate</p>
+    <p class="kf-eyebrow">臨界點 · The 126-Day Gate</p>
     <h2 class="lead-h">為什麼是 11 月上旬：等待 126 個交易日的第一個真實數字</h2>
     <p class="section-intro">四大魚池的訊號集中在 2026-05-12～13 建立。Phase 4 規劃時就已註記：<b>126 個交易日報酬需等到 2026-11 上旬才能回算</b>。持有期不夠長，任何績效都不算數。原訂 9 月解鎖屬估算錯誤（2026-09-30 僅約 98 個交易日，2026-10-18 約 109 個），V10 發行時點因此順延至閘門打開之後。</p>
 
     <div class="gate">
       <div class="gate-inner">
         <div class="gate-l">
-          <p class="eyebrow">MILESTONE UNLOCK</p>
+          <p class="kf-eyebrow">MILESTONE UNLOCK</p>
           <h2>126 個交易日 · 尚未達標（約 109／126）</h2>
           <p>5d／30d 短期績效早已可算；真正決定魚池邏輯是否成立的 126d（近半年）超額報酬，要等到 2026-11 上旬才有足夠樣本。V10 把這個「首次可驗證」的時刻，包裝成正式發行版。</p>
           <p class="gate-note">SIGNAL_DATE 2026-05-12 → +126 交易日 ≈ 2026-11 上旬 · vs. TWII 基準</p>
@@ -381,7 +585,7 @@
           </div>
           <div>
             <div class="bar"><span style="width:86%"></span></div>
-            <div class="gate-note" style="margin-top:8px">5d ✓ 可算 · 30d ✓ 可算 · 126d 待解鎖（回測報酬欄位目前 0/224 筆有值）</div>
+            <div class="gate-note" style="margin-top:8px">5d 可算 · 30d 可算 · 126d 待解鎖（回測報酬欄位目前 0/224 筆有值）</div>
           </div>
         </div>
       </div>
@@ -391,7 +595,7 @@
 
 <section id="lines">
   <div class="wrap">
-    <p class="eyebrow">產線 · Three Production Lines</p>
+    <p class="kf-eyebrow">產線 · Three Production Lines</p>
     <h2 class="lead-h">三大主軸，並列成發行生產線</h2>
     <p class="section-intro">V10 不是新造輪子，而是把 Phase 4 的三條主軸拉齊、逼近可交付。每一項標註真實狀態：多數仍在規劃／MVP 前，這正是延後後的發行要突破的地方（Phase 4 規劃的產出檔目前皆尚未建立）。</p>
 
@@ -506,28 +710,28 @@
 
 <section id="pools">
   <div class="wrap">
-    <p class="eyebrow">待驗證 · The Four Pools</p>
+    <p class="kf-eyebrow">待驗證 · The Four Pools</p>
     <h2 class="lead-h">四大魚池：這次要拿出真實戰績</h2>
     <p class="section-intro">訊號共 224 筆：四大魚池合計 23 檔（如下），另有 ocean 池 201 檔；格式完整、報酬全 null。2026-11 上旬 126D 解鎖後，每一池的勝率與對 TWII 的超額報酬都將首次可算——這是 V10 對外交付的核心資產。</p>
 
     <div class="pools">
       <div class="pool">
-        <div class="pname"><span class="dot" style="background:var(--gold)"></span>姊夫爆發小魚池</div>
+        <div class="pname"><span class="kf-chop" aria-hidden="true">爆</span>姊夫爆發小魚池</div>
         <div class="pn mono">5 <small>檔</small></div>
         <div class="pmeta">融資風控閘門 · 高波動</div>
       </div>
       <div class="pool">
-        <div class="pname"><span class="dot" style="background:var(--structure)"></span>楓大永動魚池</div>
+        <div class="pname"><span class="kf-chop" aria-hidden="true">楓</span>楓大永動魚池</div>
         <div class="pn mono">6 <small>檔</small></div>
         <div class="pmeta">基本面健檢 · 長線持有</div>
       </div>
       <div class="pool">
-        <div class="pname"><span class="dot" style="background:var(--cyan)"></span>彼神黃金魚池</div>
+        <div class="pname"><span class="kf-chop" aria-hidden="true">金</span>彼神黃金魚池</div>
         <div class="pn mono">6 <small>檔</small></div>
         <div class="pmeta">四維評分核心池</div>
       </div>
       <div class="pool">
-        <div class="pname"><span class="dot" style="background:var(--good)"></span>測試員觀察水域</div>
+        <div class="pname"><span class="kf-chop" aria-hidden="true">測</span>測試員觀察水域</div>
         <div class="pn mono">6 <small>檔</small></div>
         <div class="pmeta">實驗訊號 · 觀察組</div>
       </div>
@@ -537,7 +741,7 @@
 
 <section id="sequence">
   <div class="wrap">
-    <p class="eyebrow">發行順序 · WSJF Sequence</p>
+    <p class="kf-eyebrow">發行順序 · WSJF Sequence</p>
     <h2 class="lead-h">發行順序（待重訂日期）</h2>
     <p class="section-intro">依 WSJF（商業價值 ÷ 工作量，權衡時間緊迫與風險）排序。起手不需要任何開放決策即可啟動，先讓孵化區 <span class="mono">projects/</span> 不再空白。</p>
 
@@ -573,7 +777,7 @@
 
 <section id="risks">
   <div class="wrap">
-    <p class="eyebrow">風險登錄 · Risk Register</p>
+    <p class="kf-eyebrow">風險登錄 · Risk Register</p>
     <h2 class="lead-h">發行前的已知風險</h2>
     <div class="tbl-scroll">
       <table>
@@ -612,7 +816,7 @@
 
 <section id="gates">
   <div class="wrap">
-    <p class="eyebrow">決策閘門 · Terry's Gates</p>
+    <p class="kf-eyebrow">決策閘門 · Terry's Gates</p>
     <h2 class="lead-h">發行前，需要 Terry 拍板</h2>
     <p class="section-intro">以下開放問題卡住多條產線。優先解 Q1、Q2——它們是主軸 A／C 能否啟動的前提。</p>
 
@@ -645,8 +849,20 @@
   </div>
 </section>
 
-<footer>
-  <div class="wrap">
-    <p class="foot-line"><a class="brand-seal" href="../index.html" title="回站台頂端" aria-label="回 Magic Lab 站台頂端"><svg aria-hidden="true"><use href="#seal"/></svg></a><b>Magic Lab 站台</b><span class="sep">·</span><span>V10 發行藍圖</span><span class="sep">·</span><span>先鋒號 Pathfinder</span><span class="sep">·</span><span>基準 Terry/phase4-plan.md（現況更新 2026-08-29）</span><span class="sep">·</span><span>Kuroshio Fleet — by JW Labs</span></p>
-  </div>
-</footer>
+<footer class="kf-foot"><div class="kf-in">
+  <span><a class="foot-seal" href="../index.html" title="回站台頂端" aria-label="回 Magic Lab 站台頂端"><svg aria-hidden="true"><use href="#seal"/></svg></a><b>Magic Lab 站台</b></span><span>V10 發行藍圖</span><span>先鋒號 Pathfinder</span><span>基準 Terry/phase4-plan.md（現況更新 2026-08-29）</span><span>Kuroshio Fleet — by JW Labs／黑潮船隊・姐夫實驗室出品</span>
+</div></footer>
+
+<script>
+// 日航／夜航：與站台首頁共用 localStorage「kf-theme」
+(function(){
+  const root=document.documentElement;
+  function cur(){const t=root.getAttribute('data-theme');if(t==='day'||t==='night')return t;return matchMedia('(prefers-color-scheme: light)').matches?'day':'night'}
+  function sync(){const t=cur();document.querySelectorAll('[data-theme-set]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.themeSet===t))}
+  document.querySelectorAll('[data-theme-set]').forEach(b=>b.addEventListener('click',()=>{const t=b.dataset.themeSet;root.setAttribute('data-theme',t);try{localStorage.setItem('kf-theme',t)}catch(e){}sync()}));
+  matchMedia('(prefers-color-scheme: light)').addEventListener('change',()=>{if(!root.hasAttribute('data-theme'))sync()});
+  sync();
+})();
+</script>
+</body>
+</html>

@@ -446,6 +446,59 @@ table{font-variant-numeric:tabular-nums;font-family:var(--f-n)}
   .card,.tool-card{padding:var(--s-4)}
 }
 </style>
+<style>
+/* ── 08 企業分析（Enterprise Analysis, ea-）──────────────── */
+#page-analysis{--g:light-dark(#2e7d32,#4ade80);--y:var(--buoy);--r:light-dark(#c0392b,#f87171)}
+.ea-meta{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 var(--s-5)}
+.ea-light{display:inline-flex;align-items:center;gap:6px;font:700 var(--fs-2)/1.2 var(--f-b);white-space:nowrap;color:var(--ink)}
+.ea-light::before{content:"";width:11px;height:11px;border-radius:50%;background:var(--c);box-shadow:0 0 0 2px var(--surface),0 0 0 3px var(--c);flex:none}
+.ea-light.g{--c:var(--g)}.ea-light.y{--c:var(--y)}.ea-light.r{--c:var(--r)}
+.ea-light.lg{font:900 var(--fs-6)/1.25 var(--f-d);white-space:normal;align-items:flex-start}
+.ea-light.lg::before{margin-top:.15em}
+.ea-light.lg::before{width:22px;height:22px}
+.ea-verdict{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:var(--s-4);margin-bottom:var(--s-5)}
+.ea-vcard{border:1px solid var(--rule-2);background:var(--surface);padding:var(--s-4) var(--s-5);border-top:4px solid var(--c)}
+.ea-vcard.g{--c:var(--g)}.ea-vcard.y{--c:var(--y)}
+.ea-vcard .kf-eyebrow{margin-bottom:var(--s-2)}
+.ea-vcard p{margin:var(--s-3) 0 0;font-size:var(--fs-3);color:var(--ink-2);line-height:1.7}
+.ea-vcard p b{color:var(--ink)}
+.ea-tbl-wrap{overflow-x:auto;border-top:1px solid var(--rule-2);border-bottom:1px solid var(--rule);margin-bottom:var(--s-2)}
+.ea-tbl{width:100%;border-collapse:collapse;font-size:var(--fs-3);min-width:680px}
+.ea-tbl th{text-align:left;font:600 var(--fs-1)/1.3 var(--f-b);letter-spacing:.06em;color:var(--ink-2);background:var(--surface-2);padding:8px 10px;white-space:nowrap}
+.ea-tbl td{padding:10px;border-top:1px solid var(--rule);vertical-align:top;line-height:1.6}
+.ea-tbl td.n{font-family:var(--f-n);font-weight:700;font-variant-numeric:tabular-nums;white-space:nowrap}
+@media (max-width:760px){.ea-tbl{min-width:940px}.ea-tbl td:last-child{width:420px}}
+.ea-tbl td small{display:block;color:var(--ink-2);font-size:var(--fs-1)}
+.ea-tbl .ea-name{font:700 var(--fs-3)/1.4 var(--f-d);white-space:nowrap}
+.ea-note{font-size:var(--fs-1);color:var(--ink-3);margin:var(--s-2) 0 0;line-height:1.6}
+.ea-grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(320px,1fr));gap:var(--s-5)}
+.ea-fig{border:1px solid var(--rule);background:var(--surface);padding:var(--s-4)}
+.ea-fig h3{font:700 var(--fs-3)/1.4 var(--f-d);margin:0 0 2px}
+.ea-fig .sub{font-size:var(--fs-1);color:var(--ink-2);margin:0 0 var(--s-3)}
+.ea-fig svg{display:block;width:100%;height:auto;overflow:visible}
+.ea-fig svg text{font-family:var(--f-n);font-size:11px;fill:var(--ink-2)}
+.ea-fig svg .lbl{fill:var(--ink);font-weight:700}
+.ea-fig svg .ax{stroke:var(--rule-2);stroke-width:1}
+.ea-fig svg .gl{stroke:var(--rule);stroke-width:1}
+.ea-legend{display:flex;flex-wrap:wrap;gap:var(--s-3);font-size:var(--fs-1);color:var(--ink-2);margin-top:var(--s-2)}
+.ea-legend i{display:inline-block;width:14px;height:3px;border-radius:2px;background:var(--c);vertical-align:middle;margin-right:5px}
+.ea-legend i.sq{height:10px;width:10px}
+.ea-flow{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:0;border:1px solid var(--rule-2);margin-bottom:var(--s-5)}
+.ea-flow>div{padding:var(--s-3) var(--s-4);border-left:1px solid var(--rule);position:relative;background:var(--surface)}
+.ea-flow>div:first-child{border-left:0}
+.ea-flow b{display:block;font:800 var(--fs-5)/1.2 var(--f-n);margin:4px 0}
+.ea-flow p{margin:0;font-size:var(--fs-1);color:var(--ink-2);line-height:1.6}
+.ea-time{list-style:none;margin:0;padding:0;border-top:1px solid var(--rule-2)}
+.ea-time li{display:grid;grid-template-columns:120px 1fr;gap:var(--s-3);padding:10px 0;border-bottom:1px solid var(--rule);font-size:var(--fs-3)}
+.ea-time li time{font:700 var(--fs-2)/1.6 var(--f-n);font-variant-numeric:tabular-nums;color:var(--ink-2)}
+.ea-src{font-size:var(--fs-1);color:var(--ink-2);line-height:1.8;columns:2 320px;padding-left:18px}
+.ea-src a{color:var(--link)}
+.ea-tip{position:fixed;z-index:300;pointer-events:none;background:var(--ink);color:var(--bg);font:500 12px/1.5 var(--f-b);padding:6px 9px;border-radius:var(--r-2);max-width:260px;opacity:0;transition:opacity .12s}
+.ea-tip.on{opacity:1}
+[data-tip]{cursor:default}
+@media (max-width:600px){.ea-time li{grid-template-columns:1fr;gap:2px}}
+@media (forced-colors:active){.ea-light::before{border:1px solid CanvasText}}
+</style>
 </head>
 <body class="kf kf-grid">
 <svg xmlns="http://www.w3.org/2000/svg" width="0" height="0" style="position:absolute" aria-hidden="true">
@@ -516,6 +569,7 @@ table{font-variant-numeric:tabular-nums;font-family:var(--f-n)}
       <button class="tab-btn" onclick="showTab('work')"><span class="num">05</span>工作自由</button>
       <button class="tab-btn" onclick="showTab('life')"><span class="num">06</span>生活儀表板</button>
       <button class="tab-btn" onclick="showTab('team')"><span class="num">07</span>船員名冊</button>
+      <button class="tab-btn" onclick="showTab('analysis')"><span class="num">08</span>企業分析</button>
     </div>
 </nav>
 
@@ -892,6 +946,210 @@ table{font-variant-numeric:tabular-nums;font-family:var(--f-n)}
   </div>
 </div>
 
+
+<!-- 08 企業分析 -->
+<div id="page-analysis" class="page">
+  <div class="page-inner">
+    <div class="kf-scale"></div>
+    <div class="sec-tag">Corporate Analysis · GRMN × 台灣國際航電</div>
+    <h2 class="sec-title">企業分析：Garmin 2027–2028 營運紅綠燈</h2>
+    <p class="sec-sub">美股母公司 Garmin（GRMN）與在台子公司台灣國際航電連動分析。2026 年獲利創高、三度上修財測，但 2027 年面臨記憶體成本把毛利率拉回歷史區間；台灣產能、新台幣匯率與關稅，是兩邊連動最直接的三條線。</p>
+    <div class="ea-meta">
+      <span class="kf-tag">資料截至 2026-12-08</span>
+      <span class="kf-tag">最新財報 2026 Q3（10/28 公布）</span>
+      <span class="kf-tag">2027E／2028E 為站台推估，非公司指引</span>
+      <span class="kf-tag">下次驗證：2027-02 Q4 財報＋全年財測</span>
+    </div>
+
+    <!-- A 總燈號 -->
+    <div class="ea-verdict">
+      <div class="ea-vcard y">
+        <p class="kf-eyebrow" style="margin:0 0 8px">2027 總燈號</p>
+        <span class="ea-light y lg">黃燈・營收成長、獲利持平</span>
+        <p>基準情境營收約 <b>88 億美元（+8%）</b>，但毛利率由 61% 回到約 <b>58.5%</b>，EPS 約 <b>$10.4（−4%）</b>。三個拖累因素同時出現：記憶體安全庫存用完、泰國新廠投產後費用化、低毛利的 Auto OEM 比重回升。支撐力道來自 fēnix 9 全年效益與 Mercedes-Benz 專案。</p>
+      </div>
+      <div class="ea-vcard g">
+        <p class="kf-eyebrow" style="margin:0 0 8px">2028 總燈號</p>
+        <span class="ea-light g lg">綠燈（有條件）・獲利重回成長</span>
+        <p>基準情境營收約 <b>94 億美元（+7%）</b>，EPS 約 <b>$11.6（+11%）</b>。條件是 DRAM 合約價依 TrendForce 基準情境在 2028 Q1 起回落、泰國廠進入規模經濟、Auto OEM 虧損收斂。若記憶體缺貨延續到 2028，燈號降為黃燈。</p>
+      </div>
+    </div>
+
+    <div class="kf-readings" style="margin-bottom:var(--s-2)">
+      <div class="kf-reading"><span class="kf-eyebrow-zh">2026 營收指引</span><b>$81.5億</b><small>年增約 12%・三度上修</small></div>
+      <div class="kf-reading"><span class="kf-eyebrow-zh">2026 毛利率指引</span><b>61%</b><small>Q3 單季 63.3% 創高</small></div>
+      <div class="kf-reading"><span class="kf-eyebrow-zh">2026 EPS 指引</span><b>$10.80</b><small>Pro forma・原 $10.00</small></div>
+      <div class="kf-reading"><span class="kf-eyebrow-zh">2026 自由現金流</span><b>$11億</b><small>由 $14億 下修・備料預付</small></div>
+      <div class="kf-reading"><span class="kf-eyebrow-zh">股價（11 月中）</span><b>~$283</b><small>本益比約 28 倍・52 週高 $314</small></div>
+    </div>
+    <p class="ea-note">Q3 毛利率含約 3,300 萬美元關稅退款與新台幣走弱的成本效益，屬一次性或外部因素，不宜外推。</p>
+
+    <!-- B 事業矩陣 -->
+    <div class="kf-sec-h"><div class="kf-scale"></div><p class="kf-eyebrow">Segment Matrix</p><h2 class="kf-h2">五大事業紅綠燈</h2></div>
+    <div class="ea-tbl-wrap"><table class="ea-tbl">
+      <thead><tr><th>事業</th><th>Q3 營收／年增</th><th>Q3 營益率</th><th>2027</th><th>2028</th><th>判讀</th></tr></thead>
+      <tbody>
+        <tr><td class="ea-name">Fitness 健身</td><td class="n">$6.94億<small>+16%</small></td><td class="n">33%</td><td><span class="ea-light y">黃燈</span></td><td><span class="ea-light g">綠燈</span></td><td>年度最大引擎但逐季降速（Q1 +42% → Q2 +25% → Q3 +16%），2027 面對高基期。CIRQA 手環仍有積壓訂單、Connect+ 訂閱優於預期，是 2028 重新加速的基礎。</td></tr>
+        <tr><td class="ea-name">Outdoor 戶外</td><td class="n">$5.97億<small>+20%</small></td><td class="n">39%</td><td><span class="ea-light g">綠燈</span></td><td><span class="ea-light y">黃燈</span></td><td>fēnix 9 帶動由衰退翻正，以換機族為主。2027 享全年效益；2028 進入產品週期後段，參考 2025 年新品空窗期 Q3 曾 −5%。</td></tr>
+        <tr><td class="ea-name">Aviation 航空</td><td class="n">$2.53億<small>+5%</small></td><td class="n">26%</td><td><span class="ea-light g">綠燈</span></td><td><span class="ea-light g">綠燈</span></td><td>毛利率 78% 為全公司最高，Autoland 已裝機逾 2,500 架。成長由 +18% 降到 +5%，2027 綠燈門檻設在年增 ≥5%。</td></tr>
+        <tr><td class="ea-name">Marine 航海</td><td class="n">$3.10億<small>+16%</small></td><td class="n">30%</td><td><span class="ea-light g">綠燈</span></td><td><span class="ea-light y">黃燈</span></td><td>LiveScope 2 聲納帶動，2027 延續新品效益；2028 須看船市景氣與下一代產品，保守給黃燈。</td></tr>
+        <tr><td class="ea-name">Auto OEM 車用</td><td class="n">$1.32億<small>−20%</small></td><td class="n">−9%</td><td><span class="ea-light y">黃燈</span></td><td><span class="ea-light g">綠燈</span></td><td>BMW 舊案退場、Q4 續衰退；Mercedes-Benz 域控制器 2027 年初放量，營收轉正，但毛利率僅約 16%，會稀釋整體毛利。2028 看量產規模能否轉虧為盈。</td></tr>
+      </tbody>
+    </table></div>
+    <p class="ea-note">Q3 數據來自 Garmin 2026 Q3 財報與法說會。營益率由營業利益÷營收換算（Marine $0.94億、Auto OEM −$0.12億）。</p>
+
+    <div class="ea-grid2" style="margin-top:var(--s-5)">
+      <figure class="ea-fig" style="margin:0">
+        <h3>2026 Q3 各事業營收年增率</h3>
+        <p class="sub">Outdoor 靠 fēnix 9 衝最高；Auto OEM 是唯一衰退</p>
+        <div id="ea-ch-seg"></div>
+      </figure>
+      <figure class="ea-fig" style="margin:0">
+        <h3>Fitness 成長逐季放緩</h3>
+        <p class="sub">2026 年各季營收年增率（%）</p>
+        <div id="ea-ch-fit"></div>
+      </figure>
+    </div>
+
+    <!-- C 台灣連動 -->
+    <div class="kf-sec-h"><div class="kf-scale"></div><p class="kf-eyebrow">Taiwan Linkage · 台灣國際航電</p><h2 class="kf-h2">GRMN × 台灣國際航電 連動分析</h2></div>
+    <p class="sec-sub">Garmin 在瑞士註冊、美國掛牌，但生產與研發重心在台灣：產品逾九成在台灣製造，汐止、林口、中壢、台南設廠，新店寶高園區設有製造研發中心，台灣員工約占集團一半。因此台灣端的成本、匯率與關稅，會直接反映在 GRMN 的毛利率上。</p>
+    <div class="ea-flow" aria-label="台灣連動路徑">
+      <div><span class="kf-eyebrow-zh">① 台灣製造</span><b>&gt;90%</b><p>產品在台灣生產，成本以新台幣計價，晶片由台積電供應。</p></div>
+      <div><span class="kf-eyebrow-zh">② 匯率</span><b>~33 元</b><p>新台幣 12 月初約 32.9，較年初 31.4 走弱，有利毛利率（Q3 已受惠）。</p></div>
+      <div><span class="kf-eyebrow-zh">③ 輸美關稅</span><b>10% → 15%?</b><p>目前暫適用 10%，301 調查終裁預計 2027 年 1–2 月定案。</p></div>
+      <div><span class="kf-eyebrow-zh">④ 泰國分流</span><b>2027 Q1</b><p>泰國新廠投產，首期 40 萬平方英尺，最終產能倍增，台灣占比將下降。</p></div>
+      <div><span class="kf-eyebrow-zh">⑤ 美元營收</span><b>GRMN</b><p>以美元計價的營收與毛利率，最後反映到股價與 EPS。</p></div>
+    </div>
+
+    <div class="ea-tbl-wrap"><table class="ea-tbl">
+      <thead><tr><th>連動因子</th><th>現況</th><th>2027</th><th>2028</th><th>對 GRMN 的傳導</th></tr></thead>
+      <tbody>
+        <tr><td class="ea-name">新台幣匯率</td><td>12/3 收 32.946；2026 年均約 31.9（2025 同期 31.1）</td><td><span class="ea-light g">綠燈</span></td><td><span class="ea-light y">黃燈</span></td><td>台灣製造成本以新台幣計，新台幣每貶值都墊高毛利率。風險在 2028 若美國降息使美元走弱、新台幣回升到 31 以下。</td></tr>
+        <tr><td class="ea-name">台美關稅／301</td><td>對等關稅 15% 不疊加協議（2026/1）；IEEPA 判違法後改 122 條款 10%；301 公聽會 2027/1/25</td><td><span class="ea-light y">黃燈</span></td><td><span class="ea-light y">黃燈</span></td><td>Garmin 2026 年已認列約 5,400 萬美元關稅退款（Q2 2,100 萬＋Q3 3,300 萬），2027 不會重現。終裁若落在 15%，美國售價或毛利率須吸收。</td></tr>
+        <tr><td class="ea-name">記憶體（DRAM／NAND）</td><td>DRAM 2027 供需缺口擴大；合約價 2027 見頂、2028 Q1 起回落（TrendForce 基準）；NAND 2027 下半年轉寬鬆</td><td><span class="ea-light r">紅燈</span></td><td><span class="ea-light y">黃燈</span></td><td>2027 毛利率重置的主因。Garmin 用低價安全庫存撐過 2026，Q4 起成本逐步墊高；悲觀情境 DRAM 2027 Q4 就轉跌，對 Garmin 反而是利多。</td></tr>
+        <tr><td class="ea-name">泰國新廠分流</td><td>2027 Q1 投產；2026 年資本支出約 5 億美元</td><td><span class="ea-light y">黃燈</span></td><td><span class="ea-light g">綠燈</span></td><td>投產後資本化成本轉為費用，2027 拖累營益率；成本結構與現有廠相當或略低，2028 起規模效益浮現，同時降低台灣單一產地與關稅風險。</td></tr>
+        <tr><td class="ea-name">台灣供應鏈</td><td>台積電晶片、友達 Micro LED（fēnix 8 Pro）；法說會提到 PCB、線材取得吃緊</td><td><span class="ea-light y">黃燈</span></td><td><span class="ea-light g">綠燈</span></td><td>AI 伺服器排擠 PCB、線材與記憶體產能，Garmin 以預付款與提高庫存確保供貨（庫存約 23 億美元，較 2025 年底 +27%），壓低 2026 年自由現金流。</td></tr>
+      </tbody>
+    </table></div>
+
+    <div class="ea-grid2" style="margin-top:var(--s-5)">
+      <div class="ea-fig">
+        <h3>NPI／Planner 視角：可借鏡的供應鏈作法</h3>
+        <ul style="margin:8px 0 0;padding-left:18px;font-size:var(--fs-3);line-height:1.8;color:var(--ink)">
+          <li>每顆料件至少兩家供應商，熱銷品交期短到約一週。</li>
+          <li>記憶體漲價前先建安全庫存，把成本衝擊延後到 2026 Q4 之後。</li>
+          <li>以預付款鎖料，代價是現金流下修約 3 億美元。</li>
+          <li>新廠選在泰國，就近服務車廠供應鏈，同時分散關稅風險。</li>
+        </ul>
+      </div>
+      <div class="ea-fig">
+        <h3>台股連動觀察清單</h3>
+        <div class="ea-tbl-wrap" style="border:0;margin:6px 0 0"><table class="ea-tbl" style="min-width:0">
+          <thead><tr><th>代號</th><th>角色</th><th>與 Garmin 的關係</th></tr></thead>
+          <tbody>
+            <tr><td class="n">2330</td><td>台積電</td><td>晶片供應商（官方說法）</td></tr>
+            <tr><td class="n">2409</td><td>友達</td><td>Micro LED 錶面合作夥伴</td></tr>
+            <tr><td class="n">2408／2344</td><td>南亞科／華邦電</td><td>DRAM 報價溫度計：記憶體股走強＝Garmin 成本壓力上升（反向指標，非確認供應商）</td></tr>
+          </tbody>
+        </table></div>
+      </div>
+    </div>
+
+    <!-- D 風險燈號 -->
+    <div class="kf-sec-h"><div class="kf-scale"></div><p class="kf-eyebrow">Cross-segment Risks</p><h2 class="kf-h2">財務與估值燈號</h2></div>
+    <div class="ea-tbl-wrap"><table class="ea-tbl">
+      <thead><tr><th>指標</th><th>2026 指引／現況</th><th>2027E（基準）</th><th>2027</th><th>2028E（基準）</th><th>2028</th></tr></thead>
+      <tbody>
+        <tr><td class="ea-name">營收成長</td><td class="n">+12%</td><td class="n">+8%</td><td><span class="ea-light g">綠燈</span></td><td class="n">+7%</td><td><span class="ea-light y">黃燈</span></td></tr>
+        <tr><td class="ea-name">毛利率</td><td class="n">61%</td><td class="n">58.5%</td><td><span class="ea-light y">黃燈</span></td><td class="n">59.5%</td><td><span class="ea-light y">黃燈</span></td></tr>
+        <tr><td class="ea-name">營益率</td><td class="n">29%</td><td class="n">25.5%</td><td><span class="ea-light y">黃燈</span></td><td class="n">26.5%</td><td><span class="ea-light y">黃燈</span></td></tr>
+        <tr><td class="ea-name">EPS 成長</td><td class="n">$10.80</td><td class="n">$10.38（−4%）</td><td><span class="ea-light y">黃燈</span></td><td class="n">$11.56（+11%）</td><td><span class="ea-light g">綠燈</span></td></tr>
+        <tr><td class="ea-name">自由現金流</td><td class="n">~$11億</td><td class="n">回升至 $12–13億</td><td><span class="ea-light y">黃燈</span></td><td class="n">$14億+</td><td><span class="ea-light g">綠燈</span></td></tr>
+        <tr><td class="ea-name">估值</td><td class="n">本益比 ~28 倍</td><td colspan="2">S&amp;P 500 約 22 倍；EPS 2027 持平下，估值擴張空間有限 <span class="ea-light y" style="margin-left:6px">黃燈</span></td><td colspan="2">若 2028 EPS 回到雙位數成長，估值壓力緩解 <span class="ea-light g" style="margin-left:6px">綠燈</span></td></tr>
+      </tbody>
+    </table></div>
+    <p class="ea-note">資產負債面為綠燈：現金與有價證券約 41 億美元、無借款，2028 年 12 月前仍有約 4 億美元買回額度。</p>
+
+    <!-- E 情境 -->
+    <div class="kf-sec-h"><div class="kf-scale"></div><p class="kf-eyebrow">Scenarios</p><h2 class="kf-h2">三情境推估：2027–2028</h2></div>
+    <div class="ea-tbl-wrap"><table class="ea-tbl">
+      <thead><tr><th>情境</th><th>關鍵假設</th><th>2027 營收</th><th>2027 EPS</th><th>2028 營收</th><th>2028 EPS</th></tr></thead>
+      <tbody>
+        <tr><td class="ea-name">樂觀</td><td>記憶體漲價可轉嫁、Fitness 維持雙位數、毛利率守住 60%</td><td class="n">$90.0億<small>+10%</small></td><td class="n">$11.37<small>+5%</small></td><td class="n">$98.5億<small>+9%</small></td><td class="n">$12.70<small>+12%</small></td></tr>
+        <tr><td class="ea-name">基準</td><td>毛利率回到 58.5%、Auto OEM +30%、泰國廠費用化</td><td class="n">$88.0億<small>+8%</small></td><td class="n">$10.38<small>−4%</small></td><td class="n">$94.1億<small>+7%</small></td><td class="n">$11.56<small>+11%</small></td></tr>
+        <tr><td class="ea-name">悲觀</td><td>DRAM 缺貨延續、消費降溫、301 終裁不利，毛利率 56.5%</td><td class="n">$84.0億<small>+3%</small></td><td class="n">$8.86<small>−18%</small></td><td class="n">$88.0億<small>+5%</small></td><td class="n">$9.72<small>+10%</small></td></tr>
+      </tbody>
+    </table></div>
+    <p class="ea-note">推估方法：以 2026 指引（營收 81.5 億美元、EPS $10.80）為基期，分事業給定成長率，EPS ＝（營業利益＋約 1.7 億美元利息收入）×（1−17% 稅率）÷ 約 1.93 億股。屬站台推估，非公司指引，也不是投資建議。</p>
+
+    <div class="ea-grid2" style="margin-top:var(--s-5)">
+      <figure class="ea-fig" style="margin:0">
+        <h3>營收走勢（億美元）</h3>
+        <p class="sub">2024–2025 實績、2026 指引、2027–2028 基準推估（淡色）</p>
+        <div id="ea-ch-rev"></div>
+      </figure>
+      <figure class="ea-fig" style="margin:0">
+        <h3>EPS 三情境（美元）</h3>
+        <p class="sub">2026 指引 $10.80 為起點；三條線在 2027 都出現降速或下滑</p>
+        <div id="ea-ch-eps"></div>
+        <div class="ea-legend"><span><i style="--c:var(--g)"></i>樂觀</span><span><i style="--c:var(--ink)"></i>基準</span><span><i style="--c:var(--r)"></i>悲觀</span></div>
+      </figure>
+    </div>
+
+    <!-- F 門檻 -->
+    <div class="kf-sec-h"><div class="kf-scale"></div><p class="kf-eyebrow">Rules</p><h2 class="kf-h2">燈號判定門檻</h2></div>
+    <div class="ea-tbl-wrap"><table class="ea-tbl">
+      <thead><tr><th>指標</th><th><span class="ea-light g">綠燈</span></th><th><span class="ea-light y">黃燈</span></th><th><span class="ea-light r">紅燈</span></th></tr></thead>
+      <tbody>
+        <tr><td class="ea-name">營收年增</td><td class="n">≥ 8%</td><td class="n">3–8%</td><td class="n">&lt; 3%</td></tr>
+        <tr><td class="ea-name">毛利率</td><td class="n">≥ 60%</td><td class="n">57–60%</td><td class="n">&lt; 57%</td></tr>
+        <tr><td class="ea-name">營益率</td><td class="n">≥ 27%</td><td class="n">23–27%</td><td class="n">&lt; 23%</td></tr>
+        <tr><td class="ea-name">EPS 年增</td><td class="n">≥ 8%</td><td class="n">−5% ~ 8%</td><td class="n">&lt; −5%</td></tr>
+        <tr><td class="ea-name">自由現金流</td><td class="n">≥ $14億</td><td class="n">$10–14億</td><td class="n">&lt; $10億</td></tr>
+        <tr><td class="ea-name">美元兌新台幣</td><td class="n">≥ 32</td><td class="n">30.5–32</td><td class="n">&lt; 30.5</td></tr>
+        <tr><td class="ea-name">事業別營收年增</td><td class="n">≥ 5%</td><td class="n">0–5% 或高基期降速</td><td class="n">衰退</td></tr>
+      </tbody>
+    </table></div>
+
+    <!-- G 追蹤時程 -->
+    <div class="kf-sec-h"><div class="kf-scale"></div><p class="kf-eyebrow">Checkpoints</p><h2 class="kf-h2">追蹤時程</h2></div>
+    <ol class="ea-time">
+      <li><time>2027-01-25</time><span>美國 301 產能過剩調查公聽會；終裁報告預計 1–2 月出爐，決定台灣製造輸美稅率。</span></li>
+      <li><time>2027-02 中旬</time><span>Garmin Q4 財報與 2027 全年財測（市場預估 Q4 EPS $3.17）。<b>第一個驗證點</b>：毛利率指引若 ≥ 59%，2027 燈號可上調。</span></li>
+      <li><time>2027 Q1</time><span>泰國新廠投產；Mercedes-Benz 域控制器開始放量。</span></li>
+      <li><time>2027 Q2–Q3</time><span>觀察 Fitness 是否止住降速，以及 2027 價格調漲對銷量的影響。</span></li>
+      <li><time>2027 下半年</time><span>DRAM 漲幅收斂、NAND 轉寬鬆；悲觀情境下 DRAM 合約價 Q4 即轉跌。</span></li>
+      <li><time>2028 Q1</time><span>TrendForce 基準情境：DRAM 合約價全面回落，2028 綠燈的關鍵條件。</span></li>
+    </ol>
+
+    <div class="kf-sec-h"><div class="kf-scale"></div><p class="kf-eyebrow">Sources</p><h2 class="kf-h2">資料來源</h2></div>
+    <ul class="ea-src">
+      <li><a href="https://sec.gov/Archives/edgar/data/1121788/000119312526322113/grmn-ex99_1.htm" target="_blank" rel="noopener">Garmin 2026 Q2 財報（SEC EX-99.1）</a></li>
+      <li><a href="https://www.earningswhispers.com/article/GRMN/2610282842" target="_blank" rel="noopener">Garmin 2026 Q3 財報新聞稿</a></li>
+      <li><a href="https://statementdog.com/analysis/GRMN/earnings_calls/319871" target="_blank" rel="noopener">財報狗：GRMN 2026 Q3 法說會逐字稿</a></li>
+      <li><a href="https://finviz.com/news/410297/garmin-crushes-eps-estimates-and-raises-guidance-a-third-time-but-flags-a-2027-margin-reset-and-cuts-its-cash-flow-outlook" target="_blank" rel="noopener">Earnings Whispers：2027 毛利率重置與現金流下修</a></li>
+      <li><a href="https://garminrumors.com/garmin-q3-call-takeaways-memory-costs-2027-margins-fenix-9-cirqa/" target="_blank" rel="noopener">Garmin Rumors：Q3 法說會重點</a></li>
+      <li><a href="https://zacks.com/stock/news/3018030/garmin-q3-earnings-call-highlights-growth-and-cost-pressures" target="_blank" rel="noopener">Zacks：Q3 法說會與 Auto OEM</a></li>
+      <li><a href="https://statementdog.com/analysis/GRMN/earnings_calls/315590" target="_blank" rel="noopener">財報狗：Q2 法說會（泰國廠）</a></li>
+      <li><a href="https://www8.garmin.com/aboutGarmin/invRelations/reports/2025_Q4_Earnings_Press_Release.pdf" target="_blank" rel="noopener">Garmin 2025 Q4 財報</a></li>
+      <li><a href="https://www.cna.com.tw/news/afe/202510160351.aspx" target="_blank" rel="noopener">中央社：Garmin 九成產能在台灣</a></li>
+      <li><a href="https://www.cna.com.tw/news/afe/202404250249.aspx" target="_blank" rel="noopener">中央社：台灣廠區與東南亞設廠</a></li>
+      <li><a href="https://www.taipeitimes.com/News/biz/archives/2024/04/27/2003817000" target="_blank" rel="noopener">Taipei Times：雙供應商策略</a></li>
+      <li><a href="https://udn.com/news/story/7240/9660704" target="_blank" rel="noopener">聯合報：集邦 2027 記憶體展望</a></li>
+      <li><a href="https://hwbusters.com/zh-tw/news/trendforce-sees-dram-contract-prices-peaking-in-2027-and-falling-from-early-2028-or-sooner-if-servers-stall/" target="_blank" rel="noopener">TrendForce：DRAM 合約價 2027 見頂</a></li>
+      <li><a href="https://ec.ltn.com.tw/article/breakingnews/5653784" target="_blank" rel="noopener">自由時報：301 台灣稅率 15% 不疊加</a></li>
+      <li><a href="https://www.cbc.gov.tw/dl-225079-88e2eba2e01c47ad9f4240cd5dc32cd5.html" target="_blank" rel="noopener">央行：美國關稅政策問答</a></li>
+      <li><a href="https://ec.ltn.com.tw/article/breakingnews/5662146" target="_blank" rel="noopener">自由時報：新台幣 12/3 收 32.946</a></li>
+      <li><a href="https://www.foxbusiness.com/quote?stockTicker=GRMN" target="_blank" rel="noopener">Fox Business：GRMN 報價</a></li>
+      <li><a href="https://www.trefis.com/stock/grmn/articles/631024/management-raised-the-bar-for-garmin-stock-does-the-chart-agree/2026-12-03" target="_blank" rel="noopener">Trefis：估值與現金流</a></li>
+      <li><a href="https://www.chartmill.com/stock/quote/GRMN/estimates" target="_blank" rel="noopener">Chartmill：Q4 共識預估</a></li>
+    </ul>
+    <p class="ea-note">本頁為研究筆記，非投資建議。2027E／2028E 數字為站台推估，將於 2027-02 Garmin 公布全年財測後更新。</p>
+  </div>
+  <div class="ea-tip" id="ea-tip" role="tooltip"></div>
+</div>
+
 <footer class="kf-foot"><div class="kf-in">
   <span><a class="foot-seal" href="#blueprint" data-home title="回站台頂端" aria-label="回 Magic Lab 站台頂端"><svg aria-hidden="true"><use href="#seal"/></svg></a><b>Magic Lab 站台</b></span><span>先鋒號 Pathfinder</span><span>隨分頁更新</span><span>Kuroshio Fleet — by JW Labs／黑潮船隊・姐夫實驗室出品</span>
 </div></footer>
@@ -1162,6 +1420,78 @@ function runKid(){const age=+document.getElementById('kid-age').value;const edu=
 // 初始化
 renderExp();renderSport();syncTheme();
 (function(){const h=window.location.hash.slice(1);if(h&&document.getElementById('page-'+h)){showTab(h);}else{showTab('blueprint');}})();
+</script>
+<script>
+// ── 08 企業分析：SVG 圖表（無外部套件）──
+(function(){
+  const NS='http://www.w3.org/2000/svg';
+  const el=(t,a={},txt)=>{const n=document.createElementNS(NS,t);for(const k in a)n.setAttribute(k,a[k]);if(txt!=null)n.textContent=txt;return n};
+  const svg=(w,h)=>el('svg',{viewBox:`0 0 ${w} ${h}`,role:'img'});
+
+  // Q3 各事業年增率：水平長條，正負兩色 + 數值標籤
+  function seg(){
+    const d=[['Outdoor',20],['Fitness',16],['Marine',16],['Aviation',5],['Auto OEM',-20]];
+    const W=420,H=d.length*34+10,x0=250,sc=6,s=svg(W,H);
+    s.setAttribute('aria-label','2026 Q3 各事業營收年增率');
+    s.appendChild(el('line',{x1:x0,x2:x0,y1:0,y2:H,class:'ax'}));
+    d.forEach(([n,v],i)=>{const y=8+i*34,w=Math.abs(v)*sc,x=v>=0?x0:x0-w;
+      s.appendChild(el('text',{x:10,y:y+15},n));
+      const r=el('rect',{x,y,width:w,height:20,rx:3,style:`fill:var(${v>=0?'--d3':'--r'})`});
+      r.dataset.tip=`${n}：Q3 營收年增 ${v>0?'+':''}${v}%`;s.appendChild(r);
+      s.appendChild(el('text',{x:v>=0?x0+w+6:x-6,y:y+15,'text-anchor':v>=0?'start':'end',class:'lbl'},(v>0?'+':'')+v+'%'));});
+    return s;
+  }
+  // Fitness 季增速：柱狀（單一序列）
+  function fit(){
+    const d=[['Q1',42],['Q2',25],['Q3',16]],W=420,H=200,b=170,s=svg(W,H),sc=3.4;
+    s.setAttribute('aria-label','Fitness 2026 各季營收年增率');
+    [0,20,40].forEach(g=>{const y=b-g*sc;s.appendChild(el('line',{x1:40,x2:W,y1:y,y2:y,class:'gl'}));s.appendChild(el('text',{x:32,y:y+4,'text-anchor':'end'},g+'%'))});
+    d.forEach(([q,v],i)=>{const x=80+i*115,h=v*sc;
+      const r=el('rect',{x,y:b-h,width:60,height:h,rx:3,style:'fill:var(--d3)'});r.dataset.tip=`Fitness 2026 ${q}：年增 +${v}%`;s.appendChild(r);
+      s.appendChild(el('text',{x:x+30,y:b-h-6,'text-anchor':'middle',class:'lbl'},'+'+v+'%'));
+      s.appendChild(el('text',{x:x+30,y:b+16,'text-anchor':'middle'},'2026 '+q));});
+    s.appendChild(el('line',{x1:40,x2:W,y1:b,y2:b,class:'ax'}));
+    return s;
+  }
+  // 營收：實績實色、推估淡色
+  function rev(){
+    const d=[['2024A',62.97,'a'],['2025A',72.46,'a'],['2026G',81.5,'g'],['2027E',88.0,'e'],['2028E',94.1,'e']];
+    const W=420,H=210,b=180,s=svg(W,H),sc=1.65;
+    s.setAttribute('aria-label','Garmin 年營收走勢，億美元');
+    [0,40,80].forEach(g=>{const y=b-g*sc;s.appendChild(el('line',{x1:40,x2:W,y1:y,y2:y,class:'gl'}));s.appendChild(el('text',{x:32,y:y+4,'text-anchor':'end'},g))});
+    d.forEach(([k,v,t],i)=>{const x=60+i*72,h=v*sc;
+      const r=el('rect',{x,y:b-h,width:46,height:h,rx:3,style:'fill:var(--d3)','fill-opacity':t==='e'?0.38:1});
+      r.dataset.tip=`${k}：${v.toFixed(1)} 億美元（${t==='a'?'實績':t==='g'?'公司指引':'站台基準推估'}）`;s.appendChild(r);
+      s.appendChild(el('text',{x:x+23,y:b-h-6,'text-anchor':'middle',class:'lbl'},v.toFixed(1)));
+      s.appendChild(el('text',{x:x+23,y:b+16,'text-anchor':'middle'},k));});
+    s.appendChild(el('line',{x1:40,x2:W,y1:b,y2:b,class:'ax'}));
+    return s;
+  }
+  // EPS 三情境：折線，端點直接標註
+  function eps(){
+    const yrs=['2026G','2027E','2028E'];
+    const ser=[['樂觀','--g',[10.80,11.37,12.70]],['基準','--ink',[10.80,10.38,11.56]],['悲觀','--r',[10.80,8.86,9.72]]];
+    const W=420,H=210,s=svg(W,H),lo=8,hi=13.5,top=14,b=180,X=i=>70+i*130,Y=v=>b-(v-lo)/(hi-lo)*(b-top);
+    s.setAttribute('aria-label','EPS 三情境推估');
+    [8,10,12].forEach(g=>{s.appendChild(el('line',{x1:40,x2:W-60,y1:Y(g),y2:Y(g),class:'gl'}));s.appendChild(el('text',{x:32,y:Y(g)+4,'text-anchor':'end'},'$'+g))});
+    yrs.forEach((y,i)=>s.appendChild(el('text',{x:X(i),y:b+18,'text-anchor':'middle'},y)));
+    ser.forEach(([n,c,v])=>{
+      s.appendChild(el('polyline',{points:v.map((p,i)=>X(i)+','+Y(p)).join(' '),fill:'none',style:`stroke:var(${c})`,'stroke-width':2,'stroke-linejoin':'round'}));
+      v.forEach((p,i)=>{const m=el('circle',{cx:X(i),cy:Y(p),r:5,style:`fill:var(${c});stroke:var(--surface)`,'stroke-width':2});m.dataset.tip=`${n}｜${yrs[i]} EPS $${p.toFixed(2)}`;s.appendChild(m)});
+      s.appendChild(el('text',{x:X(2)+10,y:Y(v[2])+4,class:'lbl'},`${n} $${v[2].toFixed(2)}`));});
+    return s;
+  }
+  const mount=(id,f)=>{const n=document.getElementById(id);if(n&&!n.firstChild)n.appendChild(f())};
+  mount('ea-ch-seg',seg);mount('ea-ch-fit',fit);mount('ea-ch-rev',rev);mount('ea-ch-eps',eps);
+
+  // 懸停提示
+  const tip=document.getElementById('ea-tip'),pg=document.getElementById('page-analysis');
+  if(tip&&pg){
+    pg.addEventListener('pointerover',e=>{const t=e.target.closest('[data-tip]');if(!t)return;tip.textContent=t.dataset.tip;tip.classList.add('on')});
+    pg.addEventListener('pointermove',e=>{if(!tip.classList.contains('on'))return;tip.style.left=Math.min(e.clientX+14,innerWidth-270)+'px';tip.style.top=(e.clientY+14)+'px'});
+    pg.addEventListener('pointerout',e=>{if(e.target.closest('[data-tip]'))tip.classList.remove('on')});
+  }
+})();
 </script>
 </body>
 </html>

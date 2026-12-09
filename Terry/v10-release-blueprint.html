@@ -498,6 +498,19 @@
   .ml-flow li p{margin:0;font-size:.84rem;color:var(--ink-2)}
   .ml-note{margin:18px 0 0;font-size:.88rem;color:var(--ink-2);border-top:1px solid var(--rule);padding-top:12px}
   @media (max-width:860px){.stations{grid-template-columns:repeat(2,1fr)}.stations li:nth-child(odd){border-left:0}.stations li:nth-child(n+3){border-top:1px solid var(--rule)}.stations li.is-new{border-top:3px solid var(--sub)}.ml-flow{grid-template-columns:1fr 1fr}}
+  /* ---------- 魚池四層分類（2026-12-09 新增） ---------- */
+  .pool-tbl .layer-row td{background:var(--surface-2);padding:10px 18px;border-top:1px solid var(--rule-2)}
+  .pool-tbl .layer-row b{font:700 var(--fs-4)/1.3 var(--f-d);margin-right:12px}
+  .pool-tbl .ly-code{font:600 var(--fs-1)/1 var(--f-n);letter-spacing:.14em;color:var(--ink-3);margin-right:10px}
+  .pool-tbl .ly-desc{font-size:.84rem;color:var(--ink-2)}
+  .pool-tbl .layer-row.is-tag td{border-top-style:dashed}
+  .v98fix{display:grid;grid-template-columns:1fr 1fr;gap:0;margin-top:20px;border:1px solid var(--rule);border-top:3px solid var(--sub);background:var(--surface)}
+  .v98fix>div{padding:18px 22px}
+  .v98fix>div+div{border-left:1px solid var(--rule);background:var(--surface-2)}
+  .v98fix ul{margin:0;padding-left:1.1em;font-size:.9rem;color:var(--ink-2)}
+  .v98fix li+li{margin-top:4px}
+  .v98fix code{font:600 .8rem var(--f-n);color:var(--link)}
+  @media (max-width:860px){.v98fix{grid-template-columns:1fr}.v98fix>div+div{border-left:0;border-top:1px solid var(--rule)}}
   /* ---------- 每日三班（2026-12-09 新增） ---------- */
   .shifts{display:grid;grid-template-columns:repeat(3,1fr);gap:0;border:1px solid var(--rule);background:var(--surface)}
   .shift{padding:22px 22px 18px;border-left:1px solid var(--rule);display:flex;flex-direction:column;gap:10px}
@@ -668,22 +681,56 @@
       <p class="ml-note">為什麼要重做閘門：現行題材池「買入加碼」不經任何關卡，10/19 以來約 35% 買入訊號當日量不到 1,000 張（12/08 例：6230 僅 11 張、6690 RSI 81.6 仍標買入）；但若照搬汪洋全套關卡，12/08 的 55 檔會在量比關全數被擋。V9.9 回測通過前，主產線只輸出影子訊號 <span class="mono">line_action</span>。</p>
     </div>
 
-    <div class="tbl-scroll" style="margin-top:20px">
-      <table>
-        <thead><tr><th>魚池</th><th>V10 處置</th><th>資金層</th><th>名單</th><th>訊號規則</th><th>主責</th></tr></thead>
+    <h3 class="kf-h3" style="margin:36px 0 6px">魚池分類：由八池平列改為「四層＋標記」</h3>
+    <p class="section-intro" style="margin-bottom:18px">舊分類把八個池子平列，其中猛虎是「命中次數」、被動卡娃是「題材名單」，本質上不是同一類東西。新分類先依資金層分成核心／戰術／避險／觀察四層，再把不屬於任何一層的兩池改成卡片標記。<b>分類定義在 V9.8 修正</b>，訊號規則仍等 V9.9 回測閘門。</p>
+
+    <div class="tbl-scroll">
+      <table class="pool-tbl">
+        <thead><tr><th>魚池</th><th>V10 處置</th><th>名單</th><th>訊號規則</th><th>三班參與</th><th>主責</th></tr></thead>
         <tbody>
-          <tr><td><span class="risk-name">🔗 彼神題材主產線</span></td><td><span class="lvl h">升格</span>（併入被動卡娃）</td><td>戰術・主力</td><td>固定名單＋每日精選</td><td>L1–L5；回測前只出影子訊號</td><td>Grace · Joe · Eric</td></tr>
-          <tr><td><span class="risk-name">🌊 汪洋大魚</span></td><td><span class="lvl">保留</span></td><td>戰術・探索</td><td>全市場動態</td><td>V9.7 不變；題材股標「題材共振」，非題材股進候補提案；空頭開關待回測</td><td>Joe</td></tr>
-          <tr><td><span class="risk-name">🐅 三日成猛虎</span></td><td><span class="lvl">改定位</span></td><td>不另計</td><td>28 天 ≥ 3 次</td><td>改為卡片「持續性」徽章，不出獨立訊號（待回測定案）</td><td>Joe · Eric</td></tr>
-          <tr><td><span class="risk-name">🍁 楓大永動</span></td><td><span class="lvl">保留</span></td><td>核心</td><td>固定 8 檔</td><td>V9.7 全域規則</td><td>Tim · Eric</td></tr>
-          <tr><td><span class="risk-name">🌟 彼神黃金</span></td><td><span class="lvl">改定位</span></td><td>核心</td><td>固定 7 檔，Q2 重組</td><td>加「同子產業最多 N 檔」上限（現有 5 檔石英元件）</td><td>Tim · Eric</td></tr>
-          <tr><td><span class="risk-name">🔥 姊夫 ETF</span></td><td><span class="lvl">保留</span></td><td>避險</td><td>固定 4–5 檔</td><td>V9.3 技術雙確認；建議 009828 移出</td><td>Joe · Grace</td></tr>
-          <tr><td><span class="risk-name">🔭 題材候補區</span>（原測試員）</td><td><span class="lvl">改定位</span></td><td>觀察</td><td>季檢進出，滿 2 季退場</td><td>只展示，不輸出買入</td><td>Grace</td></tr>
-          <tr><td><span class="risk-name">🃏 被動卡娃</span></td><td><span class="lvl l">併入</span></td><td>—</td><td>成為主產線第 7 題材</td><td>同主產線</td><td>Grace</td></tr>
+          <tr class="layer-row"><td colspan="6"><span class="ly-code">CORE</span><b>核心層</b><span class="ly-desc">中長期、基本面為主　主身分序 ②</span></td></tr>
+          <tr><td><span class="risk-name">🍁 楓大永動</span></td><td><span class="lvl">保留</span></td><td>固定 8 檔</td><td>V9.7 全域規則</td><td>盤後訊號；盤中停損警示</td><td>Tim · Eric</td></tr>
+          <tr><td><span class="risk-name">🌟 彼神黃金</span></td><td><span class="lvl">改定位</span></td><td>固定 7 檔，Q2 重組</td><td>V9.7 全域規則＋同子產業 ≤ N 檔（現有 5 檔石英元件）</td><td>盤後訊號；盤中停損警示</td><td>Tim · Eric</td></tr>
+
+          <tr class="layer-row"><td colspan="6"><span class="ly-code">TACTICAL</span><b>戰術層</b><span class="ly-desc">短中線、題材＋動能　主身分序 ③④</span></td></tr>
+          <tr><td><span class="risk-name">🔗 彼神題材主產線</span></td><td><span class="lvl h">升格</span>（含被動元件）</td><td>固定 68 檔（季檢）＋每日精選</td><td>L1–L5；回測前只出影子訊號</td><td>盤前排序、盤中確認、盤後訊號</td><td>Grace · Joe · Eric</td></tr>
+          <tr><td><span class="risk-name">🌊 汪洋大魚</span></td><td><span class="lvl">保留</span></td><td>全市場動態</td><td>V9.7 不變；題材股標「題材共振」，非題材股進候補提案；空頭開關待回測</td><td>盤前排序、盤中確認、盤後訊號</td><td>Joe</td></tr>
+
+          <tr class="layer-row"><td colspan="6"><span class="ly-code">HEDGE</span><b>避險層</b><span class="ly-desc">對沖與保留子彈　主身分序 ①</span></td></tr>
+          <tr><td><span class="risk-name">🔥 姊夫 ETF</span></td><td><span class="lvl">保留</span></td><td>固定 4 檔（009828 建議移出）</td><td>V9.3 技術雙確認；不計入多空統計</td><td>盤後訊號；盤中停損警示</td><td>Joe · Grace</td></tr>
+          <tr><td><span class="risk-name">💵 現金</span></td><td><span class="lvl">新列</span></td><td>—</td><td>比例由 JW 決定</td><td>—</td><td>Maple</td></tr>
+
+          <tr class="layer-row"><td colspan="6"><span class="ly-code">WATCH</span><b>觀察層</b><span class="ly-desc">只展示、不出買入、不計資金　主身分序 ⑤</span></td></tr>
+          <tr><td><span class="risk-name">🔭 題材候補區</span>（原測試員）</td><td><span class="lvl">改定位</span></td><td>季檢進出，滿 2 季退場</td><td>不輸出買入</td><td>僅盤後展示</td><td>Grace</td></tr>
+
+          <tr class="layer-row is-tag"><td colspan="6"><span class="ly-code">TAG</span><b>標記</b><span class="ly-desc">不再是獨立魚池，改為卡片上的標記</span></td></tr>
+          <tr><td><span class="risk-name">🐅 三日成猛虎</span></td><td><span class="lvl l">改徽章</span></td><td>28 天 ≥ 3 次</td><td>「持續性」徽章，不出獨立訊號（去留待回測）</td><td>隨所在卡片</td><td>Joe · Eric</td></tr>
+          <tr><td><span class="risk-name">🃏 被動卡娃</span></td><td><span class="lvl l">併入</span></td><td>成為主產線第 7 題材</td><td>同主產線</td><td>同主產線</td><td>Grace</td></tr>
         </tbody>
       </table>
     </div>
-    <p class="gate-note" style="margin-top:10px">三層資金比例（核心／戰術／避險＋現金）與戰術層內主產線、汪洋的分配，由 JW 決定；草稿不預填數字。</p>
+    <p class="gate-note" style="margin-top:10px">主身分：同一檔股票只認一個主身分，優先序 避險 ＞ 核心 ＞ 題材主產線 ＞ 汪洋 ＞ 候補區；多池顯示時，非主身分處標「主身分：○○池」。三層資金比例與戰術層內分配由 JW 決定，草稿不預填數字。</p>
+
+    <div class="v98fix">
+      <div>
+        <p class="kf-eyebrow" style="margin:0 0 8px">V9.8 修正 · 只改分類定義</p>
+        <ul>
+          <li><code>POOL_SETTINGS</code> 每池加 <code>layer</code>（core／tactical／hedge／watch）</li>
+          <li>每張卡片加 <code>primary_pool</code>，依上列優先序判定</li>
+          <li>戰情室改依四層分組顯示；猛虎、被動卡娃改以標記呈現</li>
+          <li>「測試員觀察水域」顯示名稱改為「題材候補區」</li>
+        </ul>
+      </div>
+      <div>
+        <p class="kf-eyebrow" style="margin:0 0 8px">V9.8 不動 · 等回測閘門</p>
+        <ul>
+          <li>買入訊號規則與各池名單成員</li>
+          <li>多空統計（V10.0 才改為依主身分去重）</li>
+          <li>戰報 <code>pools</code> 既有鍵名：過渡期新舊並行輸出，grace 與前端改讀後再停舊鍵</li>
+          <li>題材主產線 L1–L5 閘門（V9.9 影子訊號）</li>
+        </ul>
+      </div>
+    </div>
   </div>
 </section>
 
@@ -696,7 +743,7 @@
     <div class="seq">
       <div class="step">
         <div class="num"></div>
-        <div class="body"><h4>V9.8 · 零行為變更重構＋盤前選股</h4><p>18 個純函式搬入 factory/，黃金樣本比對 100% 一致才算過。新增盤前班：一～五開市日 <span class="mono">08:00</span> 排程，以前晚戰報＋隔夜外部訊號排出開盤觀察清單。<span class="mono">Q1 前段</span></p></div>
+        <div class="body"><h4>V9.8 · 零行為變更重構＋魚池分類修正＋盤前選股</h4><p>18 個純函式搬入 factory/，黃金樣本比對 100% 一致才算過。魚池分類改為四層＋標記（只改定義與顯示，不動訊號）。新增盤前班：一～五開市日 <span class="mono">08:00</span> 排程，以前晚戰報＋隔夜外部訊號排出開盤觀察清單。<span class="mono">Q1 前段</span></p></div>
         <div class="wsjf"><span class="who">Right · Left · Moly</span></div>
       </div>
       <div class="step">
@@ -833,7 +880,7 @@
 
     <div class="decisions">
       <div class="dec"><span class="q">Q1</span><h4>是否同意「V9.9 歷史訊號回測＝V10 唯一閘門」，及 V9.8→V10.2 版本路線？</h4><p>建議：同意。</p><span class="urg">高緊迫 · 卡住全部</span></div>
-      <div class="dec"><span class="q">Q2</span><h4>是否採用新魚池架構：題材池升主產線、其餘七池照表處置？</h4><p>含被動卡娃併入、測試員改候補區、猛虎改徽章。</p><span class="urg">高緊迫 · 卡住魚池改版</span></div>
+      <div class="dec"><span class="q">Q2</span><h4>是否採用新魚池分類「四層＋標記」，並於 V9.8 修正定義？</h4><p>題材池升主產線、被動卡娃併入、測試員改候補區、猛虎改徽章；V9.8 只改分類與顯示，訊號等回測。</p><span class="urg">高緊迫 · 卡住 V9.8</span></div>
       <div class="dec"><span class="q">Q3</span><h4>回測若顯示沒有超額報酬：先修訊號，或照常上組合風控？</h4><p>建議：先修訊號。</p><span class="urg">高緊迫 · 決定 Q2 路線</span></div>
       <div class="dec"><span class="q">Q4</span><h4>回測進場價與比較基準？</h4><p>建議：隔日開盤進場、對 ^TWII。</p><span class="urg">高緊迫 · 卡住 V9.9</span></div>
       <div class="dec mid"><span class="q">Q5</span><h4>回測通過前，題材主產線是否只出影子訊號？</h4><p>建議：是。</p><span class="urg">中緊迫 · 主產線上線方式</span></div>

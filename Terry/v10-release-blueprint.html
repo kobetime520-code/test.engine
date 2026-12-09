@@ -498,6 +498,19 @@
   .ml-flow li p{margin:0;font-size:.84rem;color:var(--ink-2)}
   .ml-note{margin:18px 0 0;font-size:.88rem;color:var(--ink-2);border-top:1px solid var(--rule);padding-top:12px}
   @media (max-width:860px){.stations{grid-template-columns:repeat(2,1fr)}.stations li:nth-child(odd){border-left:0}.stations li:nth-child(n+3){border-top:1px solid var(--rule)}.stations li.is-new{border-top:3px solid var(--sub)}.ml-flow{grid-template-columns:1fr 1fr}}
+  /* ---------- 每日三班（2026-12-09 新增） ---------- */
+  .shifts{display:grid;grid-template-columns:repeat(3,1fr);gap:0;border:1px solid var(--rule);background:var(--surface)}
+  .shift{padding:22px 22px 18px;border-left:1px solid var(--rule);display:flex;flex-direction:column;gap:10px}
+  .shift:first-child{border-left:0}
+  .shift.is-new{border-top:3px solid var(--sub);background:var(--surface-2)}
+  .shift .sh-time{font:800 2.2rem/1 var(--f-n);font-variant-numeric:tabular-nums;color:var(--ink)}
+  .shift .sh-name{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+  .shift .sh-name b{font:700 var(--fs-5)/1.3 var(--f-d)}
+  .shift dl{margin:0;display:grid;grid-template-columns:auto 1fr;gap:6px 12px;font-size:.86rem}
+  .shift dt{color:var(--ink-3);white-space:nowrap}
+  .shift dd{margin:0;color:var(--ink-2)}
+  .sched{margin-top:20px}
+  @media (max-width:860px){.shifts{grid-template-columns:1fr}.shift{border-left:0}.shift+.shift{border-top:1px solid var(--rule)}.shift.is-new{border-top:3px solid var(--sub)}}
   @media (max-width:520px){.stations{grid-template-columns:1fr}.stations li{border-left:0}.stations li+li{border-top:1px solid var(--rule)}.ml-flow{grid-template-columns:1fr}.ml-n{margin-left:0;text-align:left}}
 </style>
 </head>
@@ -576,13 +589,14 @@
     </div>
 
     <h1>從選股掃描器，到選股工廠</h1>
-    <p class="lede">V9.7 回答的是「今天哪些股票符合規則」。V10 要再往前三步：選出來的訊號要能驗證是否真的賺錢，整體持股要有組合層風控，參數要能依回測結果自我校正。魚池同步重新設計，由<b style="color:#fff">彼神題材池</b>升格為主產線。本頁為 2026-12-08 設計草稿，12/11（五）拍板後定版。</p>
+    <p class="lede">V9.7 回答的是「今天哪些股票符合規則」。V10 要再往前三步：選出來的訊號要能驗證是否真的賺錢，整體持股要有組合層風控，參數要能依回測結果自我校正。魚池同步重新設計，由<b style="color:#fff">彼神題材池</b>升格為主產線；選股由每日一次（盤後）擴為<b style="color:#fff">盤前／盤中／盤後三班</b>。本頁為 2026-12-08 設計草稿（12-09 調整版本路線），12/11（五）拍板後定版。</p>
 
     <div class="hero-meta">
       <div><div class="k">對齊引擎</div><div class="val">V9.7 <small>→ V10.2</small></div></div>
       <div><div class="k">主產線</div><div class="val">7 <small>題材 · 68 檔</small></div></div>
       <div><div class="k">工廠站點</div><div class="val">6 <small>站（新增 2）</small></div></div>
-      <div><div class="k">週五待拍板</div><div class="val">14 <small>項</small></div></div>
+      <div><div class="k">每日選股</div><div class="val">3 <small>班 · 08:00／10:30／20:39</small></div></div>
+      <div><div class="k">週五待拍板</div><div class="val">16 <small>項</small></div></div>
     </div>
   </div>
 </section>
@@ -677,23 +691,23 @@
   <div class="wrap">
     <p class="kf-eyebrow">版本路線 · Release Sequence</p>
     <h2 class="lead-h">逐步拆分，不重寫：V9.8 → V10.2</h2>
-    <p class="section-intro">radar.py 現為 1,811 行單檔（main() 佔 566 行）。V10 新建 <span class="mono">factory/</span> 依六站分區，radar.py 保留為進入點，排程與測試路徑不變；每一版都可用參數開關回滾，記憶海與 V9.7 戰報欄位一律保留。</p>
+    <p class="section-intro">radar.py 現為 1,811 行單檔（main() 佔 566 行）。V10 新建 <span class="mono">factory/</span> 依六站分區，radar.py 保留為進入點，排程與測試路徑不變；每一版都可用參數開關回滾，記憶海與 V9.7 戰報欄位一律保留。盤前、盤中兩班依序在 V9.8、V9.9 加入，V10.0 三班整合完成。</p>
 
     <div class="seq">
       <div class="step">
         <div class="num"></div>
-        <div class="body"><h4>V9.8 · 零行為變更重構</h4><p>18 個純函式搬入 factory/，黃金樣本比對 100% 一致才算過。<span class="mono">Q1 前段</span></p></div>
-        <div class="wsjf"><span class="who">Right · Left</span></div>
+        <div class="body"><h4>V9.8 · 零行為變更重構＋盤前選股</h4><p>18 個純函式搬入 factory/，黃金樣本比對 100% 一致才算過。新增盤前班：一～五開市日 <span class="mono">08:00</span> 排程，以前晚戰報＋隔夜外部訊號排出開盤觀察清單。<span class="mono">Q1 前段</span></p></div>
+        <div class="wsjf"><span class="who">Right · Left · Moly</span></div>
       </div>
       <div class="step">
         <div class="num"></div>
-        <div class="body"><h4>V9.9 · 品檢強化＋歷史訊號回測（閘門）</h4><p>攔截數寫入戰報；回放買入名單，Newey-West＋區塊 bootstrap 檢定；題材主產線影子訊號上線。<span class="mono">Q1</span></p></div>
-        <div class="wsjf"><span class="who">Right · Eric · Joe</span></div>
+        <div class="body"><h4>V9.9 · 品檢強化＋歷史訊號回測（閘門）＋盤中選股</h4><p>攔截數寫入戰報；回放買入名單，Newey-West＋區塊 bootstrap 檢定；題材主產線影子訊號上線。新增盤中班：一～五開市日 <span class="mono">10:30</span> 排程，只掃監控名單，判定確認／轉弱／觸停損。<span class="mono">Q1</span></p></div>
+        <div class="wsjf"><span class="who">Right · Eric · Joe · Moly</span></div>
       </div>
       <div class="step">
         <div class="num"></div>
-        <div class="body"><h4>V10.0 · 組合風控＋題材主產線正式訊號</h4><p>依回測結論與 JW 填入的上限生效；參數未填前預設關閉。<span class="mono">Q2</span></p></div>
-        <div class="wsjf"><span class="who">Right · Left · Maple</span></div>
+        <div class="body"><h4>V10.0 · 盤前／盤中／盤後三班整合＋組合風控＋題材主產線正式訊號</h4><p>三班共用 factory/ 單一進入點（<span class="mono">--session pre｜intra｜post</span>），一～五開市日 <span class="mono">08:00／10:30／20:39</span> 排程全上線；組合風控依回測結論與 JW 填入的上限生效，參數未填前預設關閉。<span class="mono">Q2</span></p></div>
+        <div class="wsjf"><span class="who">Right · Left · Moly · Maple</span></div>
       </div>
       <div class="step">
         <div class="num"></div>
@@ -706,6 +720,59 @@
         <div class="wsjf"><span class="who">Peter · 全員</span></div>
       </div>
     </div>
+  </div>
+</section>
+
+<section id="shifts">
+  <div class="wrap">
+    <p class="kf-eyebrow">每日三班 · Three Shifts</p>
+    <h2 class="lead-h">盤前看方向、盤中做確認、盤後出正式訊號</h2>
+    <p class="section-intro">三班分工不同：正式「買入加碼」仍只由盤後完整掃描產生；盤前、盤中只對盤後名單做排序、確認與警示，不另開新訊號（待 Q15 拍板）。三班皆限一～五開市日，沿用 <span class="mono">holidays.txt</span> 交易日判斷、<span class="mono">run_hidden.pyw</span> 無視窗啟動與 <span class="mono">git_sync</span> 唯一推送。</p>
+
+    <div class="shifts">
+      <div class="shift is-new">
+        <div class="sh-time">08:00</div>
+        <div class="sh-name"><b>盤前選股</b><span class="pill p-gate">V9.8 新增</span></div>
+        <dl>
+          <dt>資料</dt><dd>前晚 20:39 戰報與法人籌碼（走快取）；隔夜美股費半 ^SOX、台積電 ADR 等外部訊號（yfinance）。台指期夜盤來源【資料不足：待確認】</dd>
+          <dt>判斷</dt><dd>前晚買入名單依隔夜訊號重排優先序；外部重挫時標「開盤風險」</dd>
+          <dt>產出</dt><dd><span class="mono">premarket_report.json</span>（新檔，不動既有戰報 schema）</dd>
+          <dt>API</dt><dd>FinMind 約 0 次（全走快取）</dd>
+        </dl>
+      </div>
+      <div class="shift is-new">
+        <div class="sh-time">10:30</div>
+        <div class="sh-name"><b>盤中選股</b><span class="pill p-gate">V9.9 新增</span></div>
+        <dl>
+          <dt>資料</dt><dd>開盤 1.5 小時的盤中價量；法人籌碼仍為前一日（盤中無當日法人資料）。報價延遲與即時來源【資料不足：待驗證】</dd>
+          <dt>判斷</dt><dd>站穩 MA5、預估量比（累計量 ÷ 已交易時間比例 ÷ 5 日均量）→ 確認／轉弱；跌破停損價 → 警示</dd>
+          <dt>範圍</dt><dd>只掃前晚名單＋盤前觀察清單；全市場掃描耗時 13–40 分，不適用盤中</dd>
+          <dt>產出</dt><dd><span class="mono">intraday_report.json</span></dd>
+        </dl>
+      </div>
+      <div class="shift">
+        <div class="sh-time">20:39</div>
+        <div class="sh-name"><b>盤後選股</b><span class="pill p-mvp">運轉中</span></div>
+        <dl>
+          <dt>資料</dt><dd>當日收盤＋當日三大法人（Yahoo 全市場粗篩＋FinMind 精篩）</dd>
+          <dt>判斷</dt><dd>V9.7 完整流程：四關粗篩、A1／A2、停牌守門、強勢評分</dd>
+          <dt>產出</dt><dd><span class="mono">plum_blossom_data.json</span>＝正式訊號唯一來源</dd>
+          <dt>API</dt><dd>FinMind &lt; 200 次（現行目標）</dd>
+        </dl>
+      </div>
+    </div>
+
+    <div class="tbl-scroll sched">
+      <table>
+        <thead><tr><th>排程</th><th>時間（台灣）</th><th>上線版本</th><th>啟動腳本</th><th>備註</th></tr></thead>
+        <tbody>
+          <tr><td><span class="risk-name">Moly-PreMarket</span>（新）</td><td class="mono">一～五 08:00</td><td>V9.8</td><td class="mono">premarket_start.ps1</td><td>Grace 06:00 已完成，無撞時段；獨立日誌避免搶 moly_ps.log</td></tr>
+          <tr><td><span class="risk-name">Moly-Intraday</span>（新）</td><td class="mono">一～五 10:30</td><td>V9.9</td><td class="mono">intraday_start.ps1</td><td>須於 11:00 前完成；逾時即中止不推送</td></tr>
+          <tr><td><span class="risk-name">Moly-Daily</span></td><td class="mono">一～五 20:39</td><td>現行</td><td class="mono">moly_start.ps1</td><td>不變</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p class="gate-note" style="margin-top:10px">排程設定為「使用者登入時執行」：08:00、10:30 兩時段同樣須開機且 User 帳號登入，否則該班不執行。</p>
   </div>
 </section>
 
@@ -738,6 +805,16 @@
             <td>組合層加相關係數分群上限；彼神黃金設同子產業上限；修正標籤</td>
           </tr>
           <tr>
+            <td><span class="risk-name">盤中資料延遲／來源未定</span><br><span style="color:var(--ink-faint);font-size:.86rem">盤中無當日法人資料；即時報價來源與延遲尚未實測</span></td>
+            <td><span class="lvl h">高</span></td><td><span class="lvl m">中</span></td>
+            <td>V9.9 前先實測延遲；盤中班只做確認與警示，不改正式訊號</td>
+          </tr>
+          <tr>
+            <td><span class="risk-name">盤前／盤中排程未執行</span><br><span style="color:var(--ink-faint);font-size:.86rem">早上時段未開機或未登入</span></td>
+            <td><span class="lvl m">中</span></td><td><span class="lvl l">低</span></td>
+            <td>排程看板加兩班狀態；漏跑不影響盤後正式訊號</td>
+          </tr>
+          <tr>
             <td><span class="risk-name">重構引入行為差異</span></td>
             <td><span class="lvl m">中</span></td><td><span class="lvl h">高</span></td>
             <td>黃金樣本比對＋tests/run_all.py 全離線；逐站搬遷、參數開關回滾</td>
@@ -751,7 +828,7 @@
 <section id="gates">
   <div class="wrap">
     <p class="kf-eyebrow">決策閘門 · Friday 12/11</p>
-    <h2 class="lead-h">本週五 12/11 一次拍板的 14 項</h2>
+    <h2 class="lead-h">本週五 12/11 一次拍板的 16 項</h2>
     <p class="section-intro">前四項決定 V10 能否啟動，優先處理。數字類（資金比例、上限）草稿不預填；未拍板的項目以「維持 V9.7 現狀」執行。</p>
 
     <div class="decisions">
@@ -769,12 +846,14 @@
       <div class="dec mid"><span class="q">Q12</span><h4>大盤指數失敗預設改「中性」；前日低分股快取先量化再決定</h4><p>建議：前者改、後者先量化。</p><span class="urg">中緊迫 · 規格修正</span></div>
       <div class="dec mid"><span class="q">Q13</span><h4>前端：V10 頁另開分頁或取代首頁；CLAUDE.md 補登 KF-V2 主題</h4><p>建議：另開分頁、補登。</p><span class="urg">中緊迫 · 前端</span></div>
       <div class="dec mid"><span class="q">Q14</span><h4>回測報告與校正提案是否推上 GitHub？名單正本是否移到 factory/config.py？</h4><p>建議：推（純展示）；名單正本 V9.8 後再定。</p><span class="urg">中緊迫 · 維運</span></div>
+      <div class="dec mid"><span class="q">Q15</span><h4>盤前／盤中班是否可產生新買入訊號，或只對盤後名單排序、確認與警示？</h4><p>建議：只排序、確認與警示；正式訊號仍由盤後產生。</p><span class="urg">中緊迫 · 三班分工</span></div>
+      <div class="dec mid"><span class="q">Q16</span><h4>盤中報價來源：免費延遲報價，或付費即時資料？</h4><p>建議：V9.9 前先實測延遲再定。</p><span class="urg">中緊迫 · 卡住盤中班</span></div>
     </div>
   </div>
 </section>
 
 <footer class="kf-foot"><div class="kf-in">
-  <span><a class="foot-seal" href="../index.html" title="回站台頂端" aria-label="回 Magic Lab 站台頂端"><svg aria-hidden="true"><use href="#seal"/></svg></a><b>Magic Lab 站台</b></span><span>V10 發行藍圖</span><span>先鋒號 Pathfinder</span><span>基準 Team stock V10 藍圖草稿（更新 2026-12-08，12/11 拍板）</span><span>Kuroshio Fleet — by JW Labs／黑潮船隊・姐夫實驗室出品</span>
+  <span><a class="foot-seal" href="../index.html" title="回站台頂端" aria-label="回 Magic Lab 站台頂端"><svg aria-hidden="true"><use href="#seal"/></svg></a><b>Magic Lab 站台</b></span><span>V10 發行藍圖</span><span>先鋒號 Pathfinder</span><span>基準 Team stock V10 藍圖草稿（更新 2026-12-09，12/11 拍板）</span><span>Kuroshio Fleet — by JW Labs／黑潮船隊・姐夫實驗室出品</span>
 </div></footer>
 
 <script>

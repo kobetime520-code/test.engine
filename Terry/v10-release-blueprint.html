@@ -450,6 +450,9 @@
   .dec .urg::before{content:"";width:8px;height:8px;background:var(--ink)}
   .dec.mid .urg{color:var(--ink-2)}
   .dec.mid .urg::before{background:transparent;border:1.5px solid var(--ink-2)}
+  .dec .verdict{margin-top:12px;padding-top:10px;border-top:1px dashed var(--rule);font-size:.92rem;font-weight:600;color:var(--ink);line-height:1.6}
+  .dec .vd{display:inline-block;margin-right:8px;padding:1px 7px;border:1px solid var(--sub);border-radius:var(--r-1);color:var(--sub-ink);font:700 var(--fs-1)/1.4 var(--f-b)}
+  .dec .vd-chg{display:inline-block;margin-right:8px;padding:1px 7px;border:1px dashed var(--rule-2);border-radius:var(--r-1);color:var(--ink);font:700 var(--fs-1)/1.4 var(--f-b)}
 
   /* ---------- footer ---------- */
 
@@ -602,14 +605,14 @@
     </div>
 
     <h1>從選股掃描器，到選股工廠</h1>
-    <p class="lede">V9.7 回答的是「今天哪些股票符合規則」。V10 要再往前三步：選出來的訊號要能驗證是否真的賺錢，整體持股要有組合層風控，參數要能依回測結果自我校正。魚池同步重新設計，由<b style="color:#fff">彼神題材池</b>升格為主產線；選股由每日一次（盤後）擴為<b style="color:#fff">盤前／盤中／盤後三班</b>。本頁為 2026-12-08 設計草稿（12-09 調整版本路線），12/11（五）拍板後定版。</p>
+    <p class="lede">V9.7 回答的是「今天哪些股票符合規則」。V10 要再往前三步：選出來的訊號要能驗證是否真的賺錢，整體持股要有組合層風控，參數要能依回測結果自我校正。魚池同步重新設計，由<b style="color:#fff">彼神題材池</b>升格為主產線；選股由每日一次（盤後）擴為<b style="color:#fff">盤前／盤中／盤後三班</b>。本頁 2026-12-08 起草，<b style="color:#fff">12/11（五）16 項全數拍板後定版</b>。</p>
 
     <div class="hero-meta">
-      <div><div class="k">對齊引擎</div><div class="val">V9.7 <small>→ V10.2</small></div></div>
+      <div><div class="k">對齊引擎</div><div class="val">V9.8 <small>→ V10.2</small></div></div>
       <div><div class="k">主產線</div><div class="val">7 <small>題材 · 68 檔</small></div></div>
       <div><div class="k">工廠站點</div><div class="val">6 <small>站（新增 2）</small></div></div>
       <div><div class="k">每日選股</div><div class="val">3 <small>班 · 08:00／10:30／20:39</small></div></div>
-      <div><div class="k">週五待拍板</div><div class="val">16 <small>項</small></div></div>
+      <div><div class="k">12/11 已拍板</div><div class="val">16 <small>項 · 全數</small></div></div>
     </div>
   </div>
 </section>
@@ -697,7 +700,7 @@
           <tr><td><span class="risk-name">🌊 汪洋大魚</span></td><td><span class="lvl">保留</span></td><td>全市場動態</td><td>V9.7 不變；題材股標「題材共振」，非題材股進候補提案；空頭開關待回測</td><td>盤前排序、盤中確認、盤後訊號</td><td>Joe</td></tr>
 
           <tr class="layer-row"><td colspan="6"><span class="ly-code">HEDGE</span><b>避險層</b><span class="ly-desc">對沖與保留子彈　主身分序 ①</span></td></tr>
-          <tr><td><span class="risk-name">🔥 姊夫 ETF</span></td><td><span class="lvl">保留</span></td><td>固定 4 檔（009828 建議移出）</td><td>V9.3 技術雙確認；不計入多空統計</td><td>盤後訊號；盤中停損警示</td><td>Joe · Grace</td></tr>
+          <tr><td><span class="risk-name">🔥 姊夫 ETF</span></td><td><span class="lvl">保留</span></td><td>固定 4 檔（009828 已於 12/11 移出）</td><td>V9.3 技術雙確認；不計入多空統計</td><td>盤後訊號；盤中停損警示</td><td>Joe · Grace</td></tr>
           <tr><td><span class="risk-name">💵 現金</span></td><td><span class="lvl">新列</span></td><td>—</td><td>比例由 JW 決定</td><td>—</td><td>Maple</td></tr>
 
           <tr class="layer-row"><td colspan="6"><span class="ly-code">WATCH</span><b>觀察層</b><span class="ly-desc">只展示、不出買入、不計資金　主身分序 ⑤</span></td></tr>
@@ -738,32 +741,32 @@
   <div class="wrap">
     <p class="kf-eyebrow">版本路線 · Release Sequence</p>
     <h2 class="lead-h">逐步拆分，不重寫：V9.8 → V10.2</h2>
-    <p class="section-intro">radar.py 現為 1,811 行單檔（main() 佔 566 行）。V10 新建 <span class="mono">factory/</span> 依六站分區，radar.py 保留為進入點，排程與測試路徑不變；每一版都可用參數開關回滾，記憶海與 V9.7 戰報欄位一律保留。盤前、盤中兩班依序在 V9.8、V9.9 加入，V10.0 三班整合完成。</p>
+    <p class="section-intro">radar.py 現為 1,811 行單檔（main() 佔 566 行）。V10 新建 <span class="mono">factory/</span> 依六站分區，radar.py 保留為進入點，排程與測試路徑不變；每一版都可用參數開關回滾，記憶海與 V9.7 戰報欄位一律保留。盤前、盤中兩班依序在 V9.8、V9.9 加入，V10.0 三班整合完成。時程依 12/11 拍板（Q1）由季度改為固定日期。</p>
 
     <div class="seq">
       <div class="step">
         <div class="num"></div>
-        <div class="body"><h4>V9.8 · 零行為變更重構＋魚池分類修正＋盤前選股</h4><p>18 個純函式搬入 factory/，黃金樣本比對 100% 一致才算過。魚池分類改為四層＋標記（只改定義與顯示，不動訊號）。新增盤前班：一～五開市日 <span class="mono">08:00</span> 排程，以前晚戰報＋隔夜外部訊號排出開盤觀察清單。<span class="mono">Q1 前段</span></p></div>
+        <div class="body"><h4>V9.8 · 零行為變更重構＋魚池分類修正＋盤前選股</h4><p>18 個純函式搬入 factory/，黃金樣本比對 100% 一致才算過。魚池分類改為四層＋標記（只改定義與顯示，不動訊號）。新增盤前班：一～五開市日 <span class="mono">08:00</span> 排程，以前晚戰報＋隔夜外部訊號排出開盤觀察清單。<span class="mono">12/10～12/11 已上線</span></p></div>
         <div class="wsjf"><span class="who">Right · Left · Moly</span></div>
       </div>
       <div class="step">
         <div class="num"></div>
-        <div class="body"><h4>V9.9 · 品檢強化＋歷史訊號回測（閘門）＋盤中選股</h4><p>攔截數寫入戰報；回放買入名單，Newey-West＋區塊 bootstrap 檢定；題材主產線影子訊號上線。新增盤中班：一～五開市日 <span class="mono">10:30</span> 排程，只掃監控名單，判定確認／轉弱／觸停損。<span class="mono">Q1</span></p></div>
+        <div class="body"><h4>V9.9 · 品檢強化＋歷史訊號回測（閘門）＋盤中選股</h4><p>攔截數寫入戰報；回放買入名單，Newey-West＋區塊 bootstrap 檢定；題材主產線影子訊號上線。新增盤中班：一～五開市日 <span class="mono">10:30</span> 排程，只掃監控名單，判定確認／轉弱／觸停損。<span class="mono">2026-12-19</span></p></div>
         <div class="wsjf"><span class="who">Right · Eric · Joe · Moly</span></div>
       </div>
       <div class="step">
         <div class="num"></div>
-        <div class="body"><h4>V10.0 · 盤前／盤中／盤後三班整合＋組合風控＋題材主產線正式訊號</h4><p>三班共用 factory/ 單一進入點（<span class="mono">--session pre｜intra｜post</span>），一～五開市日 <span class="mono">08:00／10:30／20:39</span> 排程全上線；組合風控依回測結論與 JW 填入的上限生效，參數未填前預設關閉。<span class="mono">Q2</span></p></div>
+        <div class="body"><h4>V10.0 · 盤前／盤中／盤後三班整合＋組合風控＋題材主產線正式訊號</h4><p>三班共用 factory/ 單一進入點（<span class="mono">--session pre｜intra｜post</span>），一～五開市日 <span class="mono">08:00／10:30／20:39</span> 排程全上線；組合風控依回測結論與 JW 填入的上限生效，參數未填前預設關閉。<span class="mono">2026-12-30</span></p></div>
         <div class="wsjf"><span class="who">Right · Left · Moly · Maple</span></div>
       </div>
       <div class="step">
         <div class="num"></div>
-        <div class="body"><h4>V10.1 · 戰術池與題材名單檢討</h4><p>姊夫池槓桿／白銀去留、題材季檢、彼神黃金重組落地。<span class="mono">Q3</span></p></div>
+        <div class="body"><h4>V10.1 · 戰術池與題材名單檢討</h4><p>姊夫池槓桿／白銀去留、題材季檢、彼神黃金重組落地。<span class="mono">2027-01-06</span></p></div>
         <div class="wsjf"><span class="who">Joe · Grace · Tim</span></div>
       </div>
       <div class="step">
         <div class="num"></div>
-        <div class="body"><h4>V10.2 · 年度歸因＋回饋校正閉環</h4><p>技術／籌碼／題材各自貢獻；校正提案經核准才寫入參數檔。<span class="mono">Q4</span></p></div>
+        <div class="body"><h4>V10.2 · 年度歸因＋回饋校正閉環</h4><p>技術／籌碼／題材各自貢獻；校正提案經核准才寫入參數檔。<span class="mono">2027-02-26</span></p></div>
         <div class="wsjf"><span class="who">Peter · 全員</span></div>
       </div>
     </div>
@@ -774,7 +777,7 @@
   <div class="wrap">
     <p class="kf-eyebrow">每日三班 · Three Shifts</p>
     <h2 class="lead-h">盤前看方向、盤中做確認、盤後出正式訊號</h2>
-    <p class="section-intro">三班分工不同：正式「買入加碼」仍只由盤後完整掃描產生；盤前、盤中只對盤後名單做排序、確認與警示，不另開新訊號（待 Q15 拍板）。三班皆限一～五開市日，沿用 <span class="mono">holidays.txt</span> 交易日判斷、<span class="mono">run_hidden.pyw</span> 無視窗啟動與 <span class="mono">git_sync</span> 唯一推送。</p>
+    <p class="section-intro">三班分工不同：正式「買入加碼」仍只由盤後完整掃描產生；盤前、盤中只對盤後名單做排序、確認與警示，不另開新訊號（Q15 已拍板）。三班皆限一～五開市日，沿用 <span class="mono">holidays.txt</span> 交易日判斷、<span class="mono">run_hidden.pyw</span> 無視窗啟動與 <span class="mono">git_sync</span> 唯一推送。</p>
 
     <div class="shifts">
       <div class="shift is-new">
@@ -839,12 +842,12 @@
           <tr>
             <td><span class="risk-name">RSI 規格落差</span><br><span style="color:var(--ink-faint);font-size:.86rem">文件寫 Wilder，程式為 14 日簡單平均</span></td>
             <td><span class="lvl h">已發生</span></td><td><span class="lvl m">中</span></td>
-            <td>先改文件對齊程式；V9.9 再評估改算法並重校 A2 上限</td>
+            <td>✅ 12/11 已改文件對齊程式（SMA）；V9.9 再評估改算法並重校 A2 上限</td>
           </tr>
           <tr>
             <td><span class="risk-name">大盤指數抓取失敗預設「多頭」</span><br><span style="color:var(--ink-faint);font-size:.86rem">套用最寬鬆門檻</span></td>
             <td><span class="lvl l">低</span></td><td><span class="lvl m">中</span></td>
-            <td>改預設「中性」</td>
+            <td>✅ 12/11 已改預設「中性」</td>
           </tr>
           <tr>
             <td><span class="risk-name">產業集中度看不出來</span><br><span style="color:var(--ink-faint);font-size:.86rem">石英 5 檔產業別同為「電子零組件業」，題材標籤又誤標半導體</span></td>
@@ -875,32 +878,32 @@
 <section id="gates">
   <div class="wrap">
     <p class="kf-eyebrow">決策閘門 · Friday 12/11</p>
-    <h2 class="lead-h">本週五 12/11 一次拍板的 16 項</h2>
-    <p class="section-intro">前四項決定 V10 能否啟動，優先處理。數字類（資金比例、上限）草稿不預填；未拍板的項目以「維持 V9.7 現狀」執行。</p>
+    <h2 class="lead-h">12/11（五）拍板結果：16 項全數定案</h2>
+    <p class="section-intro">Q2、Q15 於 12/10 先行拍板，其餘 14 項於 12/11 定案；與原建議不同的兩項（版本路線提前、V10 頁取代首頁）以「改」標示。延後提案的數字類項目，定案前維持現狀。</p>
 
     <div class="decisions">
-      <div class="dec"><span class="q">Q1</span><h4>是否同意「V9.9 歷史訊號回測＝V10 唯一閘門」，及 V9.8→V10.2 版本路線？</h4><p>建議：同意。</p><span class="urg">高緊迫 · 卡住全部</span></div>
-      <div class="dec"><span class="q">Q2</span><h4>是否採用新魚池分類「四層＋標記」，並於 V9.8 修正定義？</h4><p>題材池升主產線、被動卡娃併入、測試員改候補區、猛虎改徽章；V9.8 只改分類與顯示，訊號等回測。</p><span class="urg">高緊迫 · 卡住 V9.8</span></div>
-      <div class="dec"><span class="q">Q3</span><h4>回測若顯示沒有超額報酬：先修訊號，或照常上組合風控？</h4><p>建議：先修訊號。</p><span class="urg">高緊迫 · 決定 Q2 路線</span></div>
-      <div class="dec"><span class="q">Q4</span><h4>回測進場價與比較基準？</h4><p>建議：隔日開盤進場、對 ^TWII。</p><span class="urg">高緊迫 · 卡住 V9.9</span></div>
-      <div class="dec mid"><span class="q">Q5</span><h4>回測通過前，題材主產線是否只出影子訊號？</h4><p>建議：是。</p><span class="urg">中緊迫 · 主產線上線方式</span></div>
-      <div class="dec mid"><span class="q">Q6</span><h4>主產線參數：流動性底線（500／1,000／2,000 張）、量比改加分項、熱度閘、β 門檻（0.70／0.75／0.80）</h4><p>建議：四案皆以回測定案。</p><span class="urg">中緊迫 · 主產線規格</span></div>
-      <div class="dec mid"><span class="q">Q7</span><h4>精選上限（子類／題材／總數）與題材名單治理（季檢、進出條件、總數上限）</h4><p>Grace 提案、JW 核定。</p><span class="urg">中緊迫 · 主產線規格</span></div>
-      <div class="dec mid"><span class="q">Q8</span><h4>三層資金比例、組合最大回撤、總曝險／產業／單檔上限</h4><p>【JW 決定】；未填前組合層預設關閉。</p><span class="urg">中緊迫 · 卡住 V10.0</span></div>
-      <div class="dec mid"><span class="q">Q9</span><h4>彼神黃金「同子產業最多 N 檔」的 N，及 Tim 5/15 後重組案</h4><p>處理石英 5 檔集中。</p><span class="urg">中緊迫 · 核心層</span></div>
-      <div class="dec mid"><span class="q">Q10</span><h4>空頭時是否關閉汪洋買入訊號？009828 是否移出姊夫池？</h4><p>建議：前者待回測、後者移出。</p><span class="urg">中緊迫 · 戰術／避險層</span></div>
-      <div class="dec mid"><span class="q">Q11</span><h4>RSI：維持現行並改文件，或改 Wilder 並重校 A2？</h4><p>建議：先改文件。</p><span class="urg">中緊迫 · 規格對齊</span></div>
-      <div class="dec mid"><span class="q">Q12</span><h4>大盤指數失敗預設改「中性」；前日低分股快取先量化再決定</h4><p>建議：前者改、後者先量化。</p><span class="urg">中緊迫 · 規格修正</span></div>
-      <div class="dec mid"><span class="q">Q13</span><h4>前端：V10 頁另開分頁或取代首頁；CLAUDE.md 補登 KF-V2 主題</h4><p>建議：另開分頁、補登。</p><span class="urg">中緊迫 · 前端</span></div>
-      <div class="dec mid"><span class="q">Q14</span><h4>回測報告與校正提案是否推上 GitHub？名單正本是否移到 factory/config.py？</h4><p>建議：推（純展示）；名單正本 V9.8 後再定。</p><span class="urg">中緊迫 · 維運</span></div>
-      <div class="dec mid"><span class="q">Q15</span><h4>盤前／盤中班是否可產生新買入訊號，或只對盤後名單排序、確認與警示？</h4><p>建議：只排序、確認與警示；正式訊號仍由盤後產生。</p><span class="urg">中緊迫 · 三班分工</span></div>
-      <div class="dec mid"><span class="q">Q16</span><h4>盤中報價來源：免費延遲報價，或付費即時資料？</h4><p>建議：V9.9 前先實測延遲再定。</p><span class="urg">中緊迫 · 卡住盤中班</span></div>
+      <div class="dec"><span class="q">Q1</span><h4>是否同意「V9.9 歷史訊號回測＝V10 唯一閘門」，及 V9.8→V10.2 版本路線？</h4><p>建議：同意。</p><p class="verdict"><span class="vd">已拍板</span><span class="vd-chg">改</span>同意回測為唯一閘門；路線提前為 V9.9 12/19、V10.0 12/30、V10.1 2027-01-06、V10.2 2027-02-26。</p></div>
+      <div class="dec"><span class="q">Q2</span><h4>是否採用新魚池分類「四層＋標記」，並於 V9.8 修正定義？</h4><p>題材池升主產線、被動卡娃併入、測試員改候補區、猛虎改徽章；V9.8 只改分類與顯示，訊號等回測。</p><p class="verdict"><span class="vd">已拍板</span>採用（12/10 拍板），V9.8 已上線。</p></div>
+      <div class="dec"><span class="q">Q3</span><h4>回測若顯示沒有超額報酬：先修訊號，或照常上組合風控？</h4><p>建議：先修訊號。</p><p class="verdict"><span class="vd">已拍板</span>先修訊號。</p></div>
+      <div class="dec"><span class="q">Q4</span><h4>回測進場價與比較基準？</h4><p>建議：隔日開盤進場、對 ^TWII。</p><p class="verdict"><span class="vd">已拍板</span>隔日開盤進場；^TWII 為主、0050 對照；樣本少於 30 筆標示「樣本不足」。</p></div>
+      <div class="dec mid"><span class="q">Q5</span><h4>回測通過前，題材主產線是否只出影子訊號？</h4><p>建議：是。</p><p class="verdict"><span class="vd">已拍板</span>是，回測通過前只出影子訊號。</p></div>
+      <div class="dec mid"><span class="q">Q6</span><h4>主產線參數：流動性底線（500／1,000／2,000 張）、量比改加分項、熱度閘、β 門檻（0.70／0.75／0.80）</h4><p>建議：四案皆以回測定案。</p><p class="verdict"><span class="vd">已拍板</span>四案皆以回測定案。</p></div>
+      <div class="dec mid"><span class="q">Q7</span><h4>精選上限（子類／題材／總數）與題材名單治理（季檢、進出條件、總數上限）</h4><p>Grace 提案、JW 核定。</p><p class="verdict"><span class="vd">已拍板</span>延後，由 Grace 先提案；定案前維持現狀。</p></div>
+      <div class="dec mid"><span class="q">Q8</span><h4>三層資金比例、組合最大回撤、總曝險／產業／單檔上限</h4><p>【JW 決定】；未填前組合層預設關閉。</p><p class="verdict"><span class="vd">已拍板</span>三層資金比例 5／3／2；回撤與曝險上限未填，組合層預設關閉。</p></div>
+      <div class="dec mid"><span class="q">Q9</span><h4>彼神黃金「同子產業最多 N 檔」的 N，及 Tim 5/15 後重組案</h4><p>處理石英 5 檔集中。</p><p class="verdict"><span class="vd">已拍板</span>延後，由 Tim 先提案。</p></div>
+      <div class="dec mid"><span class="q">Q10</span><h4>空頭時是否關閉汪洋買入訊號？009828 是否移出姊夫池？</h4><p>建議：前者待回測、後者移出。</p><p class="verdict"><span class="vd">已拍板</span>空頭關閉汪洋買入待回測，於 V9.9 回測報告作答；009828 已移出姊夫池（12/11）。</p></div>
+      <div class="dec mid"><span class="q">Q11</span><h4>RSI：維持現行並改文件，或改 Wilder 並重校 A2？</h4><p>建議：先改文件。</p><p class="verdict"><span class="vd">已拍板</span>先改文件（12/11 已更正為 SMA），V9.9 再評估。</p></div>
+      <div class="dec mid"><span class="q">Q12</span><h4>大盤指數失敗預設改「中性」；前日低分股快取先量化再決定</h4><p>建議：前者改、後者先量化。</p><p class="verdict"><span class="vd">已拍板</span>失敗預設改「中性」（12/11 已實作）；低分股快取先量化。</p></div>
+      <div class="dec mid"><span class="q">Q13</span><h4>前端：V10 頁另開分頁或取代首頁；CLAUDE.md 補登 KF-V2 主題</h4><p>建議：另開分頁、補登。</p><p class="verdict"><span class="vd">已拍板</span><span class="vd-chg">改</span>V10 頁取代首頁；CLAUDE.md 已補登 KF-V2 主題。</p></div>
+      <div class="dec mid"><span class="q">Q14</span><h4>回測報告與校正提案是否推上 GitHub？名單正本是否移到 factory/config.py？</h4><p>建議：推（純展示）；名單正本 V9.8 後再定。</p><p class="verdict"><span class="vd">已拍板</span>報告推、校正提案不推；名單正本暫不搬。</p></div>
+      <div class="dec mid"><span class="q">Q15</span><h4>盤前／盤中班是否可產生新買入訊號，或只對盤後名單排序、確認與警示？</h4><p>建議：只排序、確認與警示；正式訊號仍由盤後產生。</p><p class="verdict"><span class="vd">已拍板</span>只排序、確認與警示（12/10 拍板），盤前班已上線。</p></div>
+      <div class="dec mid"><span class="q">Q16</span><h4>盤中報價來源：免費延遲報價，或付費即時資料？</h4><p>建議：V9.9 前先實測延遲再定。</p><p class="verdict"><span class="vd">已拍板</span>V9.9 前先實測免費報價延遲再定。</p></div>
     </div>
   </div>
 </section>
 
 <footer class="kf-foot"><div class="kf-in">
-  <span><a class="foot-seal" href="../index.html" title="回站台頂端" aria-label="回 Magic Lab 站台頂端"><svg aria-hidden="true"><use href="#seal"/></svg></a><b>Magic Lab 站台</b></span><span>V10 發行藍圖</span><span>先鋒號 Pathfinder</span><span>基準 Team stock V10 藍圖草稿（更新 2026-12-09，12/11 拍板）</span><span>Kuroshio Fleet — by JW Labs／黑潮船隊・姐夫實驗室出品</span>
+  <span><a class="foot-seal" href="../index.html" title="回站台頂端" aria-label="回 Magic Lab 站台頂端"><svg aria-hidden="true"><use href="#seal"/></svg></a><b>Magic Lab 站台</b></span><span>V10 發行藍圖</span><span>先鋒號 Pathfinder</span><span>基準 Team stock V10 藍圖（更新 2026-12-11，16 項已拍板）</span><span>Kuroshio Fleet — by JW Labs／黑潮船隊・姐夫實驗室出品</span>
 </div></footer>
 
 <script>
